@@ -1,0 +1,339 @@
+/*
+ * notes.css — Identidad visual WordPress para los manuales de lección.
+ * Se EMBEBE INLINE en cada NN-*/notes/leccion-NN-*.html (archivo autocontenido).
+ * Paleta: WordPress blue. Tipografía: system-ui. Print-friendly A4.
+ */
+
+:root {
+    --wp-blue: #21759b;
+    --wp-blue-strong: #0073aa;
+    --wp-blue-dark: #135e7c;
+    --ink: #1e1e1e;
+    --ink-soft: #3c434a;
+    --muted: #646970;
+    --line: #dcdcde;
+    --bg: #f0f0f1;
+    --card: #ffffff;
+    --code-bg: #1e1e1e;
+    --code-ink: #e6e6e6;
+    --analogy-bg: #eef6fa;
+    --analogy-border: #21759b;
+    --warn-bg: #fcf3e6;
+    --warn-border: #d98500;
+    --warn-ink: #8a5300;
+    --ok-bg: #edf7ed;
+    --ok-border: #46883b;
+    --radius: 6px;
+    --maxw: 880px;
+}
+
+* { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, Roboto,
+        "Helvetica Neue", Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.65;
+}
+
+.wrap {
+    max-width: var(--maxw);
+    margin: 0 auto;
+    padding: 0 24px 80px;
+}
+
+/* ---------- Header / Footer with WordPress "W" logo ---------- */
+
+.site-head {
+    background: linear-gradient(180deg, var(--wp-blue-strong), var(--wp-blue-dark));
+    color: #fff;
+    border-bottom: 4px solid var(--wp-blue-dark);
+}
+
+.site-head .wrap {
+    padding-top: 28px;
+    padding-bottom: 28px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+.wmark {
+    flex: 0 0 auto;
+    width: 56px;
+    height: 56px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 50%;
+}
+
+.wmark svg { width: 38px; height: 38px; display: block; }
+
+.head-meta { display: flex; flex-direction: column; gap: 4px; }
+
+.kicker {
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-size: 12px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.85);
+}
+
+.site-head h1 { margin: 0; font-size: 26px; line-height: 1.2; font-weight: 700; }
+
+.pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+
+.pill {
+    font-size: 12px;
+    background: rgba(255, 255, 255, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    color: #fff;
+    padding: 2px 10px;
+    border-radius: 999px;
+}
+
+.site-foot {
+    border-top: 1px solid var(--line);
+    background: #fff;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.site-foot .wrap {
+    padding: 18px 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    justify-content: center;
+}
+
+.site-foot .wmark {
+    width: 30px; height: 30px;
+    background: #f0f0f1;
+    border-color: var(--line);
+}
+
+.site-foot .wmark svg { width: 20px; height: 20px; }
+
+/* ---------- Content ---------- */
+
+main { background: transparent; }
+
+section.card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 22px 26px;
+    margin: 22px 0;
+    box-shadow: 0 1px 0 rgba(0, 0, 0, 0.02);
+}
+
+h2 {
+    font-size: 21px;
+    margin: 0 0 12px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--line);
+    color: var(--ink);
+}
+
+h2 .num {
+    color: var(--wp-blue);
+    font-variant-numeric: tabular-nums;
+    margin-right: 8px;
+}
+
+h3 { font-size: 17px; margin: 20px 0 8px; color: var(--ink-soft); }
+
+p { margin: 10px 0; }
+
+a { color: var(--wp-blue-strong); }
+
+ul, ol { margin: 10px 0; padding-left: 22px; }
+li { margin: 4px 0; }
+
+.lead { font-size: 17px; color: var(--ink-soft); }
+
+.objectives { list-style: none; padding-left: 0; }
+.objectives li { padding-left: 26px; position: relative; }
+.objectives li::before {
+    content: "";
+    position: absolute;
+    left: 4px; top: 9px;
+    width: 9px; height: 9px;
+    border-radius: 2px;
+    background: var(--wp-blue);
+}
+
+/* ---------- Callouts ---------- */
+
+.callout {
+    border-left: 4px solid var(--line);
+    border-radius: 0 var(--radius) var(--radius) 0;
+    padding: 14px 18px;
+    margin: 16px 0;
+    background: #fafafa;
+}
+
+.callout .label {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 6px;
+}
+
+.callout.analogy { background: var(--analogy-bg); border-left-color: var(--analogy-border); }
+.callout.analogy .label { color: var(--wp-blue-dark); }
+
+.callout.warn { background: var(--warn-bg); border-left-color: var(--warn-border); }
+.callout.warn .label { color: var(--warn-ink); }
+
+.callout.ok { background: var(--ok-bg); border-left-color: var(--ok-border); }
+.callout.ok .label { color: var(--ok-border); }
+
+/* ---------- Code ---------- */
+
+pre {
+    background: var(--code-bg);
+    color: var(--code-ink);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    overflow-x: auto;
+    font-size: 13.5px;
+    line-height: 1.55;
+    margin: 14px 0;
+    border: 1px solid #000;
+}
+
+pre code {
+    font-family: "SF Mono", "JetBrains Mono", "Fira Code", Menlo, Consolas, monospace;
+    background: none;
+    padding: 0;
+    color: inherit;
+    white-space: pre;
+}
+
+code {
+    font-family: "SF Mono", "JetBrains Mono", "Fira Code", Menlo, Consolas, monospace;
+    background: #eef1f3;
+    color: #0a4b66;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-size: 0.9em;
+}
+
+.code-label {
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin: 14px 0 -8px;
+}
+
+/* ---------- Tables ---------- */
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0;
+    font-size: 14.5px;
+}
+th, td { text-align: left; padding: 8px 12px; border: 1px solid var(--line); vertical-align: top; }
+th { background: #f6f7f7; font-weight: 600; }
+
+/* ---------- Glossary ---------- */
+
+.glossary dl { margin: 0; }
+.glossary dt { font-weight: 700; color: var(--wp-blue-dark); margin-top: 12px; }
+.glossary dd { margin: 2px 0 0; padding-left: 0; color: var(--ink-soft); }
+
+/* ---------- Exercises / challenge ---------- */
+
+.exercise {
+    border: 1px dashed var(--wp-blue);
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    margin: 14px 0;
+    background: #f7fbfd;
+}
+.exercise .label { color: var(--wp-blue-dark); font-weight: 700; }
+
+.challenge {
+    border: 1px solid var(--wp-blue-strong);
+    border-left-width: 5px;
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    margin: 16px 0;
+    background: #eef6fa;
+}
+.challenge .label { color: var(--wp-blue-dark); font-weight: 700; }
+
+/* ---------- Notes ---------- */
+
+.notes textarea {
+    width: 100%;
+    min-height: 180px;
+    resize: vertical;
+    font: inherit;
+    font-size: 14.5px;
+    line-height: 1.55;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: #fffef7;
+    color: var(--ink);
+}
+.notes textarea:focus { outline: 2px solid var(--wp-blue); border-color: var(--wp-blue); }
+.notes-status { font-size: 12px; color: var(--muted); margin-top: 6px; }
+.notes-print { display: none; }
+
+.toolbar { display: flex; gap: 10px; flex-wrap: wrap; margin: 8px 0 0; }
+.btn {
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+    border: 1px solid var(--wp-blue-strong);
+    background: var(--wp-blue-strong);
+    color: #fff;
+    padding: 7px 14px;
+    border-radius: 4px;
+}
+.btn.secondary { background: #fff; color: var(--wp-blue-strong); }
+.btn:hover { background: var(--wp-blue-dark); border-color: var(--wp-blue-dark); color: #fff; }
+
+.crumbs { font-size: 13px; margin: 18px 0 0; }
+.crumbs a { color: var(--wp-blue-strong); text-decoration: none; }
+.crumbs a:hover { text-decoration: underline; }
+
+/* ---------- Print ---------- */
+
+@media print {
+    @page { size: A4; margin: 16mm 14mm; }
+    body { background: #fff; font-size: 11.5pt; line-height: 1.5; }
+    .wrap { max-width: none; padding: 0; }
+    .site-head { background: #fff !important; color: #000; border-bottom: 2px solid var(--wp-blue); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .site-head .kicker, .site-head h1, .site-head .pill { color: #000; }
+    .wmark { background: #fff; border-color: var(--wp-blue); }
+    .wmark svg { filter: none; }
+    .pill { border-color: #999; }
+    section.card { box-shadow: none; border: 1px solid #bbb; break-inside: avoid; page-break-inside: avoid; }
+    h2 { break-after: avoid; page-break-after: avoid; }
+    pre { white-space: pre-wrap; word-wrap: break-word; border-color: #999; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .callout, .exercise, .challenge { break-inside: avoid; page-break-inside: avoid; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .toolbar, .notes-status { display: none !important; }
+    .notes textarea { display: none; }
+    .notes-print { display: block; border: 1px solid #999; border-radius: 6px; padding: 10px 12px; min-height: 40px; white-space: pre-wrap; }
+    .notes-lines { display: block; margin-top: 8px; }
+    .notes-lines span { display: block; border-bottom: 1px solid #bbb; height: 26px; }
+    a { color: #000; text-decoration: none; }
+    .page-break { break-before: page; page-break-before: always; }
+}

@@ -1,0 +1,36 @@
+<?xml version="1.0"?>
+<ruleset name="Book Reviews">
+	<description>
+		PHPCS config for the Book Reviews capstone plugin.
+
+		The repository root already ships a phpcs.xml.dist with the full
+		WordPress + PHPCompatibilityWP ruleset that scans every NN-* folder,
+		so running `ddev exec vendor/bin/phpcs 18-capstone/` from the project
+		root lints this plugin with the standard already. This local file just
+		lets you run `phpcs` from inside the plugin folder during development.
+	</description>
+
+	<file>.</file>
+
+	<exclude-pattern>/vendor/*</exclude-pattern>
+	<exclude-pattern>/node_modules/*</exclude-pattern>
+	<exclude-pattern>*/build/*</exclude-pattern>
+
+	<arg value="ps"/>
+	<arg name="colors"/>
+	<arg name="extensions" value="php"/>
+	<arg name="parallel" value="8"/>
+
+	<rule ref="WordPress">
+		<exclude name="WordPress.WP.I18n.MissingArgDomainDefault"/>
+	</rule>
+
+	<rule ref="PHPCompatibilityWP"/>
+	<config name="testVersion" value="8.1-"/>
+	<config name="minimum_wp_version" value="6.5"/>
+
+	<!-- Tests bootstrap globals from the WP test suite; relax a couple of sniffs. -->
+	<rule ref="WordPress.Files.FileName">
+		<exclude-pattern>/tests/*</exclude-pattern>
+	</rule>
+</ruleset>

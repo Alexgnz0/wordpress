@@ -1,0 +1,19 @@
+{
+	"name": "lesson-09-notice-block",
+	"version": "1.0.0",
+	"private": true,
+	"description": "Lesson 09 — a static Gutenberg block built with @wordpress/scripts.",
+	"author": "WordPress guided course",
+	"license": "GPL-2.0-or-later",
+	"main": "build/index.js",
+	"scripts": {
+		"build": "wp-scripts build",
+		"start": "wp-scripts start",
+		"format": "wp-scripts format",
+		"lint:js": "wp-scripts lint-js",
+		"lint:css": "wp-scripts lint-style"
+	},
+	"devDependencies": {
+		"@wordpress/scripts": "^30.0.0"
+	}
+}

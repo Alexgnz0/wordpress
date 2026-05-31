@@ -1,0 +1,25 @@
+/**
+ * Lesson 09 — frontend + editor styles (style.scss).
+ *
+ * Loaded on both the editor and the frontend via "style" in block.json.
+ */
+.wp-block-lesson-09-notice {
+	border-left: 4px solid #21759b;
+	border-radius: 0 6px 6px 0;
+	padding: 14px 18px;
+	background: #eef6fa;
+
+	p {
+		margin: 0;
+	}
+
+	&.is-tone-warning {
+		border-left-color: #d98500;
+		background: #fcf3e6;
+	}
+
+	&.is-tone-success {
+		border-left-color: #46883b;
+		background: #edf7ed;
+	}
+}

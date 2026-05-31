@@ -1,0 +1,51 @@
+# Copyright (C) 2026 WordPress de 0 a experto
+# This file is distributed under the GPL-2.0-or-later license.
+msgid ""
+msgstr ""
+"Project-Id-Version: Book Reviews 1.0.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.test/\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Domain: lesson-18\n"
+
+#. Regenerate with: ddev wp i18n make-pot 18-capstone/plugin 18-capstone/plugin/languages/lesson-18.pot
+#. The strings below are a seed; run make-pot to keep this file in sync.
+
+msgid "Book Reviews"
+msgstr ""
+
+msgid "Book Review"
+msgstr ""
+
+msgid "Add New Book Review"
+msgstr ""
+
+msgid "Review Details"
+msgstr ""
+
+msgid "Book author"
+msgstr ""
+
+msgid "Rating (1–5)"
+msgstr ""
+
+msgid "No rating"
+msgstr ""
+
+msgid "Book Reviews Settings"
+msgstr ""
+
+msgid "Reviews per page"
+msgstr ""
+
+msgid "Show star rating"
+msgstr ""
+
+msgid "Display the star rating in lists"
+msgstr ""
+
+msgid "No book reviews yet."
+msgstr ""

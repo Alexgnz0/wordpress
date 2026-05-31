@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La base de datos: wp_posts, meta y wp_options — WordPress de 0 a experto</title>
+<style>
+/*
+ * notes.css — Identidad visual WordPress para los manuales de lección.
+ * Se EMBEBE INLINE en cada NN-*/notes/leccion-NN-*.html (archivo autocontenido).
+ * Paleta: WordPress blue. Tipografía: system-ui. Print-friendly A4.
+ */
+
+:root {
+    --wp-blue: #21759b;
+    --wp-blue-strong: #0073aa;
+    --wp-blue-dark: #135e7c;
+    --ink: #1e1e1e;
+    --ink-soft: #3c434a;
+    --muted: #646970;
+    --line: #dcdcde;
+    --bg: #f0f0f1;
+    --card: #ffffff;
+    --code-bg: #1e1e1e;
+    --code-ink: #e6e6e6;
+    --analogy-bg: #eef6fa;
+    --analogy-border: #21759b;
+    --warn-bg: #fcf3e6;
+    --warn-border: #d98500;
+    --warn-ink: #8a5300;
+    --ok-bg: #edf7ed;
+    --ok-border: #46883b;
+    --radius: 6px;
+    --maxw: 880px;
+}
+
+* { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, Roboto,
+        "Helvetica Neue", Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.65;
+}
+
+.wrap {
+    max-width: var(--maxw);
+    margin: 0 auto;
+    padding: 0 24px 80px;
+}
+
+/* ---------- Header / Footer with WordPress "W" logo ---------- */
+
+.site-head {
+    background: linear-gradient(180deg, var(--wp-blue-strong), var(--wp-blue-dark));
+    color: #fff;
+    border-bottom: 4px solid var(--wp-blue-dark);
+}
+
+.site-head .wrap {
+    padding-top: 28px;
+    padding-bottom: 28px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+.wmark {
+    flex: 0 0 auto;
+    width: 56px;
+    height: 56px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 50%;
+}
+
+.wmark svg { width: 38px; height: 38px; display: block; }
+
+.head-meta { display: flex; flex-direction: column; gap: 4px; }
+
+.kicker {
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-size: 12px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.85);
+}
+
+.site-head h1 { margin: 0; font-size: 26px; line-height: 1.2; font-weight: 700; }
+
+.pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+
+.pill {
+    font-size: 12px;
+    background: rgba(255, 255, 255, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    color: #fff;
+    padding: 2px 10px;
+    border-radius: 999px;
+}
+
+.site-foot {
+    border-top: 1px solid var(--line);
+    background: #fff;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.site-foot .wrap {
+    padding: 18px 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    justify-content: center;
+}
+
+.site-foot .wmark {
+    width: 30px; height: 30px;
+    background: #f0f0f1;
+    border-color: var(--line);
+}
+
+.site-foot .wmark svg { width: 20px; height: 20px; }
+
+/* ---------- Content ---------- */
+
+main { background: transparent; }
+
+section.card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 22px 26px;
+    margin: 22px 0;
+    box-shadow: 0 1px 0 rgba(0, 0, 0, 0.02);
+}
+
+h2 {
+    font-size: 21px;
+    margin: 0 0 12px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--line);
+    color: var(--ink);
+}
+
+h2 .num {
+    color: var(--wp-blue);
+    font-variant-numeric: tabular-nums;
+    margin-right: 8px;
+}
+
+h3 { font-size: 17px; margin: 20px 0 8px; color: var(--ink-soft); }
+
+p { margin: 10px 0; }
+
+a { color: var(--wp-blue-strong); }
+
+ul, ol { margin: 10px 0; padding-left: 22px; }
+li { margin: 4px 0; }
+
+.lead { font-size: 17px; color: var(--ink-soft); }
+
+.objectives { list-style: none; padding-left: 0; }
+.objectives li { padding-left: 26px; position: relative; }
+.objectives li::before {
+    content: "";
+    position: absolute;
+    left: 4px; top: 9px;
+    width: 9px; height: 9px;
+    border-radius: 2px;
+    background: var(--wp-blue);
+}
+
+/* ---------- Callouts ---------- */
+
+.callout {
+    border-left: 4px solid var(--line);
+    border-radius: 0 var(--radius) var(--radius) 0;
+    padding: 14px 18px;
+    margin: 16px 0;
+    background: #fafafa;
+}
+
+.callout .label {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 6px;
+}
+
+.callout.analogy { background: var(--analogy-bg); border-left-color: var(--analogy-border); }
+.callout.analogy .label { color: var(--wp-blue-dark); }
+
+.callout.warn { background: var(--warn-bg); border-left-color: var(--warn-border); }
+.callout.warn .label { color: var(--warn-ink); }
+
+.callout.ok { background: var(--ok-bg); border-left-color: var(--ok-border); }
+.callout.ok .label { color: var(--ok-border); }
+
+/* ---------- Code ---------- */
+
+pre {
+    background: var(--code-bg);
+    color: var(--code-ink);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    overflow-x: auto;
+    font-size: 13.5px;
+    line-height: 1.55;
+    margin: 14px 0;
+    border: 1px solid #000;
+}
+
+pre code {
+    font-family: "SF Mono", "JetBrains Mono", "Fira Code", Menlo, Consolas, monospace;
+    background: none;
+    padding: 0;
+    color: inherit;
+    white-space: pre;
+}
+
+code {
+    font-family: "SF Mono", "JetBrains Mono", "Fira Code", Menlo, Consolas, monospace;
+    background: #eef1f3;
+    color: #0a4b66;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-size: 0.9em;
+}
+
+.code-label {
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin: 14px 0 -8px;
+}
+
+/* ---------- Tables ---------- */
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0;
+    font-size: 14.5px;
+}
+th, td { text-align: left; padding: 8px 12px; border: 1px solid var(--line); vertical-align: top; }
+th { background: #f6f7f7; font-weight: 600; }
+
+/* ---------- Glossary ---------- */
+
+.glossary dl { margin: 0; }
+.glossary dt { font-weight: 700; color: var(--wp-blue-dark); margin-top: 12px; }
+.glossary dd { margin: 2px 0 0; padding-left: 0; color: var(--ink-soft); }
+
+/* ---------- Exercises / challenge ---------- */
+
+.exercise {
+    border: 1px dashed var(--wp-blue);
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    margin: 14px 0;
+    background: #f7fbfd;
+}
+.exercise .label { color: var(--wp-blue-dark); font-weight: 700; }
+
+.challenge {
+    border: 1px solid var(--wp-blue-strong);
+    border-left-width: 5px;
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    margin: 16px 0;
+    background: #eef6fa;
+}
+.challenge .label { color: var(--wp-blue-dark); font-weight: 700; }
+
+/* ---------- Notes ---------- */
+
+.notes textarea {
+    width: 100%;
+    min-height: 180px;
+    resize: vertical;
+    font: inherit;
+    font-size: 14.5px;
+    line-height: 1.55;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: #fffef7;
+    color: var(--ink);
+}
+.notes textarea:focus { outline: 2px solid var(--wp-blue); border-color: var(--wp-blue); }
+.notes-status { font-size: 12px; color: var(--muted); margin-top: 6px; }
+.notes-print { display: none; }
+
+.toolbar { display: flex; gap: 10px; flex-wrap: wrap; margin: 8px 0 0; }
+.btn {
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+    border: 1px solid var(--wp-blue-strong);
+    background: var(--wp-blue-strong);
+    color: #fff;
+    padding: 7px 14px;
+    border-radius: 4px;
+}
+.btn.secondary { background: #fff; color: var(--wp-blue-strong); }
+.btn:hover { background: var(--wp-blue-dark); border-color: var(--wp-blue-dark); color: #fff; }
+
+.crumbs { font-size: 13px; margin: 18px 0 0; }
+.crumbs a { color: var(--wp-blue-strong); text-decoration: none; }
+.crumbs a:hover { text-decoration: underline; }
+
+/* ---------- Print ---------- */
+
+@media print {
+    @page { size: A4; margin: 16mm 14mm; }
+    body { background: #fff; font-size: 11.5pt; line-height: 1.5; }
+    .wrap { max-width: none; padding: 0; }
+    .site-head { background: #fff !important; color: #000; border-bottom: 2px solid var(--wp-blue); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .site-head .kicker, .site-head h1, .site-head .pill { color: #000; }
+    .wmark { background: #fff; border-color: var(--wp-blue); }
+    .wmark svg { filter: none; }
+    .pill { border-color: #999; }
+    section.card { box-shadow: none; border: 1px solid #bbb; break-inside: avoid; page-break-inside: avoid; }
+    h2 { break-after: avoid; page-break-after: avoid; }
+    pre { white-space: pre-wrap; word-wrap: break-word; border-color: #999; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .callout, .exercise, .challenge { break-inside: avoid; page-break-inside: avoid; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .toolbar, .notes-status { display: none !important; }
+    .notes textarea { display: none; }
+    .notes-print { display: block; border: 1px solid #999; border-radius: 6px; padding: 10px 12px; min-height: 40px; white-space: pre-wrap; }
+    .notes-lines { display: block; margin-top: 8px; }
+    .notes-lines span { display: block; border-bottom: 1px solid #bbb; height: 26px; }
+    a { color: #000; text-decoration: none; }
+    .page-break { break-before: page; page-break-before: always; }
+}
+</style>
+</head>
+<body>
+
+<header class="site-head">
+  <div class="wrap">
+    <span class="wmark" aria-hidden="true">
+      <svg viewBox="0 0 100 100" role="img" aria-label="WordPress">
+        <circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" stroke-width="6"/>
+        <path d="M26 36 L40 70 L50 44 L60 70 L74 36" fill="none" stroke="currentColor"
+              stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      </svg>
+    </span>
+    <div class="head-meta">
+      <span class="kicker">Fase 0 · Lección 01</span>
+      <h1>La base de datos: wp_posts, meta y wp_options</h1>
+      <div class="pill-row">
+        <span class="pill">Proyecto: 01-base-de-datos-y-options</span>
+        <span class="pill">Duración: ~50 min</span>
+        <span class="pill">Nivel: Fase 0</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <p class="crumbs"><a href="../../index.html">&larr; Índice del curso</a></p>
+  <main>
+
+    <section class="card">
+      <h2><span class="num">01</span>Objetivos</h2>
+      <p class="lead">Leer el esquema esencial de WordPress como lo que es: un puñado de tablas genéricas que modelan casi todo el contenido. Entender el patrón clave/valor de meta (≈ EAV de Magento) y <code>wp_options</code> con autoload (≈ <code>core_config_data</code>).</p>
+      <ul class="objectives">
+        <li>Mapear el esquema core: <code>wp_posts</code>, <code>wp_postmeta</code>, <code>wp_options</code>, <code>wp_terms</code>/<code>term_taxonomy</code>/<code>term_relationships</code>, <code>wp_users</code>/<code>usermeta</code>.</li>
+        <li>Distinguir <code>post_type</code> y <code>post_status</code> y entender por qué casi todo es un "post".</li>
+        <li>Explorar la DB con <code>ddev wp db query</code>, <code>ddev wp option get/list</code> y <code>ddev wp post list</code>, y conectar meta con EAV y <code>wp_options</code> con <code>core_config_data</code>.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Modelo mental</h2>
+      <p>WordPress no tiene una tabla por entidad como Laravel (<code>users</code>, <code>products</code>, <code>orders</code>...). Tiene un <strong>modelo de datos genérico</strong>: casi todo el contenido (posts, páginas, menús, revisiones, adjuntos, y cualquier Custom Post Type que crees) vive en la <strong>misma</strong> tabla <code>wp_posts</code>, diferenciado por la columna <code>post_type</code>. Lo que en un schema relacional serían columnas específicas, aquí se guarda como pares clave/valor en <code>wp_postmeta</code>. Es el mismo trade-off que ya conoces de EAV en Magento: flexibilidad de esquema a cambio de joins y queries menos triviales.</p>
+
+      <div class="callout analogy">
+        <span class="label">Analogía PHP / Laravel / Magento</span>
+        <p><code>wp_postmeta</code> es el <strong>EAV</strong> de WordPress: <code>post_id</code> es la <em>entity</em>, <code>meta_key</code> el <em>attribute</em> y <code>meta_value</code> el <em>value</em>, igual que las tablas <code>catalog_product_entity_varchar/int/decimal</code> de Magento (aunque WordPress no separa por tipo: todo es <code>LONGTEXT</code>). Y <code>wp_options</code> es el <code>core_config_data</code>: una tabla clave/valor para configuración global del sitio, con un equivalente al "scope": la columna <code>autoload</code>, que decide si el valor se precarga en cada request.</p>
+      </div>
+
+      <h3>El esquema esencial</h3>
+      <table>
+        <thead><tr><th>Tabla</th><th>Qué guarda</th><th>Columnas clave</th></tr></thead>
+        <tbody>
+          <tr><td><code>wp_posts</code></td><td>Todo el contenido tipo "post": posts, pages, revisions, attachments, nav menu items, CPTs.</td><td><code>ID</code>, <code>post_type</code>, <code>post_status</code>, <code>post_title</code>, <code>post_content</code>, <code>post_author</code>, <code>post_parent</code>, <code>post_date</code></td></tr>
+          <tr><td><code>wp_postmeta</code></td><td>Metadatos clave/valor de cada post (EAV).</td><td><code>meta_id</code>, <code>post_id</code>, <code>meta_key</code>, <code>meta_value</code></td></tr>
+          <tr><td><code>wp_options</code></td><td>Configuración global del sitio (≈ <code>core_config_data</code>).</td><td><code>option_id</code>, <code>option_name</code>, <code>option_value</code>, <code>autoload</code></td></tr>
+          <tr><td><code>wp_terms</code></td><td>Términos "crudos" (el nombre y el slug).</td><td><code>term_id</code>, <code>name</code>, <code>slug</code></td></tr>
+          <tr><td><code>wp_term_taxonomy</code></td><td>Asigna un term a una taxonomy (category, post_tag, custom).</td><td><code>term_taxonomy_id</code>, <code>term_id</code>, <code>taxonomy</code>, <code>parent</code>, <code>count</code></td></tr>
+          <tr><td><code>wp_term_relationships</code></td><td>Une posts con term_taxonomy (muchos-a-muchos).</td><td><code>object_id</code>, <code>term_taxonomy_id</code></td></tr>
+          <tr><td><code>wp_users</code> / <code>wp_usermeta</code></td><td>Usuarios y sus metadatos clave/valor (roles, capabilities, prefs).</td><td><code>ID</code>, <code>user_login</code>, <code>user_email</code> / <code>user_id</code>, <code>meta_key</code>, <code>meta_value</code></td></tr>
+        </tbody>
+      </table>
+
+      <h3>post_type y post_status</h3>
+      <p>La misma fila de <code>wp_posts</code> puede ser muchas cosas. <code>post_type</code> dice <em>qué</em> es (<code>post</code>, <code>page</code>, <code>attachment</code>, <code>revision</code>, <code>nav_menu_item</code>, o tu CPT). <code>post_status</code> dice en qué <em>estado</em> está (<code>publish</code>, <code>draft</code>, <code>pending</code>, <code>private</code>, <code>future</code>, <code>trash</code>, <code>auto-draft</code>, <code>inherit</code>). Una query del front-end normalmente filtra por <code>post_type='post'</code> y <code>post_status='publish'</code>; los borradores y revisiones están ahí mismo, solo que filtrados fuera.</p>
+
+      <p class="code-label">sql · qué hay realmente en wp_posts</p>
+<pre><code>-- Recuento por tipo y estado (lo que el front-end normalmente no te muestra):
+SELECT post_type, post_status, COUNT(*) AS n
+FROM wp_posts
+GROUP BY post_type, post_status
+ORDER BY n DESC;
+
+-- Un post y su "EAV": meta asociada
+SELECT pm.meta_key, pm.meta_value
+FROM wp_postmeta AS pm
+WHERE pm.post_id = 1
+ORDER BY pm.meta_key;</code></pre>
+
+      <h3>wp_options y autoload</h3>
+      <p>En cada request, WordPress hace <em>una sola</em> query para cargar todas las opciones con <code>autoload='yes'</code> (o <code>'on'</code> en esquemas recientes) y las cachea en memoria; <code>get_option()</code> las sirve desde ahí sin volver a la DB. Las opciones con <code>autoload='no'</code> solo se leen cuando alguien las pide explícitamente. Esto importa para performance: meter un valor enorme con autoload activo lo carga en <strong>todas</strong> las páginas. Es el equivalente directo a cuándo y cómo Magento lee <code>core_config_data</code> en el config cache.</p>
+    </section>
+
+    <section class="card">
+      <h2>Práctica guiada</h2>
+      <p>Vamos a explorar el esquema sin abrir un cliente MySQL: todo con WP-CLI. Recuerda que <code>ddev wp db query</code> lanza SQL crudo contra la DB del contenedor, y <code>ddev wp option</code>/<code>post</code> usan la capa de WordPress.</p>
+
+      <p class="code-label">bash · explorar la base de datos con WP-CLI</p>
+<pre><code># 1. Ver las tablas y el prefijo real (suele ser wp_)
+ddev wp db query 'SHOW TABLES;'
+ddev wp eval 'global $wpdb; echo $wpdb-&gt;prefix;'
+
+# 2. Contar contenido por tipo/estado
+ddev wp db query "SELECT post_type, post_status, COUNT(*) n
+                  FROM wp_posts GROUP BY post_type, post_status ORDER BY n DESC;"
+
+# 3. Listar posts/páginas por la capa de WP (respeta tipos y estados)
+ddev wp post list --post_type=post --post_status=publish --fields=ID,post_title,post_date
+ddev wp post list --post_type=page --fields=ID,post_title,post_status
+
+# 4. Meta de un post concreto (su "EAV")
+ddev wp post meta list 1
+ddev wp post meta get 1 _edit_last
+
+# 5. Options: leer, listar y filtrar por autoload
+ddev wp option get siteurl
+ddev wp option get blogname
+ddev wp option list --fields=option_name,autoload --autoload=on | head -n 20
+
+# 6. Las 10 options autoload más pesadas (performance):
+ddev wp db query "SELECT option_name, LENGTH(option_value) AS bytes
+                  FROM wp_options WHERE autoload IN ('yes','on')
+                  ORDER BY bytes DESC LIMIT 10;"
+
+# 7. Taxonomies: cómo se une un post con sus categorías/tags
+ddev wp db query "SELECT p.post_title, tt.taxonomy, t.name
+                  FROM wp_posts p
+                  JOIN wp_term_relationships tr ON tr.object_id = p.ID
+                  JOIN wp_term_taxonomy tt ON tt.term_taxonomy_id = tr.term_taxonomy_id
+                  JOIN wp_terms t ON t.term_id = tt.term_id
+                  WHERE p.post_type='post' LIMIT 20;"</code></pre>
+
+      <p>Para una vista de conjunto, esta lección incluye <code>inspect-schema.sh</code> (recorrido de solo lectura) y un mu-plugin de demo, <code>lesson-01-demo.php</code>, que crea un post con meta y opciones para que tengas datos que mirar.</p>
+
+      <div class="callout warn">
+        <span class="label">Error común</span>
+        <p><strong>Síntoma:</strong> Guardas datos con <code>update_post_meta()</code> o <code>update_option()</code> y al releer obtienes valores raros, o un <code>meta_query</code>/<code>WHERE</code> no encuentra nada que "deberías" ver.<br>
+           <strong>Causa raíz:</strong> Dos trampas habituales. (1) <code>meta_value</code> es texto: WordPress <em>serializa</em> arrays y objetos con <code>serialize()</code>, así que en SQL crudo no puedes comparar un array como si fuera un escalar. (2) Los <code>meta_key</code> que empiezan por guion bajo (<code>_edit_last</code>, <code>_thumbnail_id</code>) son "protegidos": no aparecen en la UI de custom fields y tienen semántica interna.<br>
+           <strong>Arreglo:</strong> Lee y escribe meta siempre por la API (<code>get_post_meta()</code>/<code>update_post_meta()</code>), que se encarga de (un)serializar. Para queries usa <code>meta_query</code> de <code>WP_Query</code>, no SQL a mano. Y nombra tus meta_keys con prefijo propio (p. ej. <code>lesson01_*</code>) para no chocar con las internas.</p>
+      </div>
+
+      <div class="callout ok">
+        <span class="label">Verifícalo</span>
+        <p>Tras activar el mu-plugin de demo y correr <code>ddev wp eval-file 01-base-de-datos-y-options/seed.php</code>, ejecuta <code>ddev wp post list --post_type=post --fields=ID,post_title</code>: debe aparecer el post "Lesson 01 demo". Luego <code>ddev wp post meta list &lt;ID&gt;</code> debe mostrar <code>lesson01_subtitle</code> y <code>lesson01_specs</code> (este último serializado), y <code>ddev wp option get lesson01_settings</code> debe devolver el array de configuración. Limpia con <code>seed.php --cleanup</code>.</p>
+      </div>
+    </section>
+
+    <section class="card glossary">
+      <h2>Mini-glosario</h2>
+      <dl>
+        <dt>post_type</dt><dd>Columna de <code>wp_posts</code> que clasifica la fila: <code>post</code>, <code>page</code>, <code>attachment</code>, <code>revision</code>, <code>nav_menu_item</code> o un CPT. Permite que una sola tabla modele muchas entidades.</dd>
+        <dt>post_status</dt><dd>Estado del contenido: <code>publish</code>, <code>draft</code>, <code>pending</code>, <code>private</code>, <code>future</code>, <code>trash</code>, <code>inherit</code>... El front-end suele filtrar por <code>publish</code>.</dd>
+        <dt>Meta (EAV)</dt><dd>Pares clave/valor asociados a una entidad (<code>postmeta</code>, <code>usermeta</code>, <code>termmeta</code>). <code>meta_value</code> es texto y los arrays se serializan. Equivale a los atributos EAV de Magento.</dd>
+        <dt>Serialización</dt><dd>WordPress guarda arrays/objetos en columnas de texto con <code>serialize()</code> y los recupera con <code>maybe_unserialize()</code>. Por eso no debes comparar esos valores con SQL crudo.</dd>
+        <dt>autoload</dt><dd>Flag de <code>wp_options</code> (<code>yes</code>/<code>on</code> vs <code>no</code>/<code>off</code>) que decide si la opción se precarga en cada request. Equivale al config cache de Magento sobre <code>core_config_data</code>.</dd>
+        <dt>Taxonomy</dt><dd>Sistema de clasificación de objetos (category, post_tag o custom). Se modela con la tríada <code>wp_terms</code> + <code>wp_term_taxonomy</code> + <code>wp_term_relationships</code>.</dd>
+      </dl>
+    </section>
+
+    <section class="card">
+      <h2>Ejercicios</h2>
+      <div class="exercise">
+        <span class="label">Ejercicio 1</span>
+        <p>Con <code>ddev wp db query</code>, obtén el recuento de filas de <code>wp_posts</code> agrupado por <code>post_type</code> y <code>post_status</code>. ¿Cuántas <code>revision</code> y cuántos <code>nav_menu_item</code> hay? Explica por qué viven en la misma tabla que tus posts publicados.</p>
+      </div>
+      <div class="exercise">
+        <span class="label">Ejercicio 2</span>
+        <p>Lista las 5 opciones con <code>autoload</code> activo más pesadas (por <code>LENGTH(option_value)</code>). Para una de ellas, decide si tiene sentido que esté en autoload y justifica qué pasaría con la performance si su tamaño creciera mucho.</p>
+      </div>
+      <div class="challenge">
+        <span class="label">Reto</span>
+        <p>Crea (vía WP-CLI o mu-plugin) un post con dos meta: una escalar (<code>lesson01_subtitle</code>) y una con un array (<code>lesson01_specs</code>). Léelas de dos formas: (a) con la API (<code>ddev wp post meta get</code>) y (b) con SQL crudo (<code>SELECT meta_value ...</code>). Observa cómo se ve el array serializado en SQL frente a cómo te lo devuelve la API ya deserializado, y escribe en tus notas por qué nunca harías un <code>WHERE meta_value = ...</code> contra ese campo.</p>
+      </div>
+    </section>
+
+    <section class="card notes">
+      <h2>Mis notas</h2>
+      <p class="notes-status" id="notesStatus">Se guardan automáticamente en este navegador.</p>
+      <textarea id="noteBox" data-note-id="1" placeholder="Tus notas de esta lección…"></textarea>
+      <div class="toolbar">
+        <button class="btn secondary" type="button" onclick="window.print()">Imprimir / PDF</button>
+      </div>
+      <div class="notes-print" id="notesPrint"></div>
+      <div class="notes-lines" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span><span></span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Recap y qué sigue</h2>
+      <p><strong>Recap:</strong> WordPress modela casi todo el contenido en <code>wp_posts</code>, diferenciado por <code>post_type</code> y <code>post_status</code>. Los atributos extra van en <code>wp_postmeta</code> (EAV clave/valor, con serialización de arrays). La configuración global vive en <code>wp_options</code>, con <code>autoload</code> como flag de precarga (≈ <code>core_config_data</code> + config cache). Las taxonomías usan la tríada terms/term_taxonomy/term_relationships, y los usuarios replican el patrón con <code>wp_usermeta</code>. Lo exploraste todo con <code>ddev wp db query</code>, <code>option</code> y <code>post</code>.</p>
+      <p><strong>Qué sigue:</strong> En la lección 02 dejamos el SQL crudo y subimos a <code>WP_Query</code>, el query builder de WordPress (<code>post_type</code>, <code>tax_query</code>, <code>meta_query</code>, <code>orderby</code>, <code>paged</code>) y The Loop, para leer este mismo esquema desde la capa correcta.</p>
+    </section>
+
+  </main>
+</div>
+
+<footer class="site-foot">
+  <span class="wmark" aria-hidden="true">
+    <svg viewBox="0 0 100 100" role="img" aria-label="WordPress">
+      <circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" stroke-width="6"/>
+      <path d="M26 36 L40 70 L50 44 L60 70 L74 36" fill="none" stroke="currentColor"
+            stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    </svg>
+  </span>
+  <span>WordPress de 0 a experto · Lección 01 — La base de datos: wp_posts, meta y wp_options</span>
+</footer>
+
+<script>
+(function () {
+  var box = document.getElementById('noteBox');
+  if (!box) return;
+  var N = box.getAttribute('data-note-id');
+  var KEY = 'wpCourse:note:' + N;
+  var status = document.getElementById('notesStatus');
+  var printDiv = document.getElementById('notesPrint');
+
+  try { box.value = localStorage.getItem(KEY) || ''; } catch (e) {}
+
+  var t;
+  box.addEventListener('input', function () {
+    try {
+      localStorage.setItem(KEY, box.value);
+      if (status) {
+        status.textContent = 'Guardado.';
+        clearTimeout(t);
+        t = setTimeout(function () {
+          status.textContent = 'Se guardan automáticamente en este navegador.';
+        }, 1200);
+      }
+    } catch (e) {
+      if (status) status.textContent = 'No se pudo guardar (localStorage no disponible).';
+    }
+  });
+
+  // Sincroniza si se editan las notas en otra pestaña (p. ej. el índice).
+  window.addEventListener('storage', function (e) {
+    if (e.key === KEY) { box.value = e.newValue || ''; }
+  });
+
+  // Vuelca el texto a un div imprimible antes de imprimir.
+  window.addEventListener('beforeprint', function () {
+    if (printDiv) printDiv.textContent = box.value;
+  });
+})();
+</script>
+</body>
+</html>

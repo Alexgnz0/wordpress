@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orden de carga, prioridades y plugin vs theme — WordPress de 0 a experto</title>
+<style>
+/*
+ * notes.css — Identidad visual WordPress para los manuales de lección.
+ * Se EMBEBE INLINE en cada NN-*/notes/leccion-NN-*.html (archivo autocontenido).
+ * Paleta: WordPress blue. Tipografía: system-ui. Print-friendly A4.
+ */
+
+:root {
+    --wp-blue: #21759b;
+    --wp-blue-strong: #0073aa;
+    --wp-blue-dark: #135e7c;
+    --ink: #1e1e1e;
+    --ink-soft: #3c434a;
+    --muted: #646970;
+    --line: #dcdcde;
+    --bg: #f0f0f1;
+    --card: #ffffff;
+    --code-bg: #1e1e1e;
+    --code-ink: #e6e6e6;
+    --analogy-bg: #eef6fa;
+    --analogy-border: #21759b;
+    --warn-bg: #fcf3e6;
+    --warn-border: #d98500;
+    --warn-ink: #8a5300;
+    --ok-bg: #edf7ed;
+    --ok-border: #46883b;
+    --radius: 6px;
+    --maxw: 880px;
+}
+
+* { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, Roboto,
+        "Helvetica Neue", Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.65;
+}
+
+.wrap {
+    max-width: var(--maxw);
+    margin: 0 auto;
+    padding: 0 24px 80px;
+}
+
+/* ---------- Header / Footer with WordPress "W" logo ---------- */
+
+.site-head {
+    background: linear-gradient(180deg, var(--wp-blue-strong), var(--wp-blue-dark));
+    color: #fff;
+    border-bottom: 4px solid var(--wp-blue-dark);
+}
+
+.site-head .wrap {
+    padding-top: 28px;
+    padding-bottom: 28px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+.wmark {
+    flex: 0 0 auto;
+    width: 56px;
+    height: 56px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 50%;
+}
+
+.wmark svg { width: 38px; height: 38px; display: block; }
+
+.head-meta { display: flex; flex-direction: column; gap: 4px; }
+
+.kicker {
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-size: 12px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.85);
+}
+
+.site-head h1 { margin: 0; font-size: 26px; line-height: 1.2; font-weight: 700; }
+
+.pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+
+.pill {
+    font-size: 12px;
+    background: rgba(255, 255, 255, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    color: #fff;
+    padding: 2px 10px;
+    border-radius: 999px;
+}
+
+.site-foot {
+    border-top: 1px solid var(--line);
+    background: #fff;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.site-foot .wrap {
+    padding: 18px 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    justify-content: center;
+}
+
+.site-foot .wmark {
+    width: 30px; height: 30px;
+    background: #f0f0f1;
+    border-color: var(--line);
+}
+
+.site-foot .wmark svg { width: 20px; height: 20px; }
+
+/* ---------- Content ---------- */
+
+main { background: transparent; }
+
+section.card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 22px 26px;
+    margin: 22px 0;
+    box-shadow: 0 1px 0 rgba(0, 0, 0, 0.02);
+}
+
+h2 {
+    font-size: 21px;
+    margin: 0 0 12px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--line);
+    color: var(--ink);
+}
+
+h2 .num {
+    color: var(--wp-blue);
+    font-variant-numeric: tabular-nums;
+    margin-right: 8px;
+}
+
+h3 { font-size: 17px; margin: 20px 0 8px; color: var(--ink-soft); }
+
+p { margin: 10px 0; }
+
+a { color: var(--wp-blue-strong); }
+
+ul, ol { margin: 10px 0; padding-left: 22px; }
+li { margin: 4px 0; }
+
+.lead { font-size: 17px; color: var(--ink-soft); }
+
+.objectives { list-style: none; padding-left: 0; }
+.objectives li { padding-left: 26px; position: relative; }
+.objectives li::before {
+    content: "";
+    position: absolute;
+    left: 4px; top: 9px;
+    width: 9px; height: 9px;
+    border-radius: 2px;
+    background: var(--wp-blue);
+}
+
+/* ---------- Callouts ---------- */
+
+.callout {
+    border-left: 4px solid var(--line);
+    border-radius: 0 var(--radius) var(--radius) 0;
+    padding: 14px 18px;
+    margin: 16px 0;
+    background: #fafafa;
+}
+
+.callout .label {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 6px;
+}
+
+.callout.analogy { background: var(--analogy-bg); border-left-color: var(--analogy-border); }
+.callout.analogy .label { color: var(--wp-blue-dark); }
+
+.callout.warn { background: var(--warn-bg); border-left-color: var(--warn-border); }
+.callout.warn .label { color: var(--warn-ink); }
+
+.callout.ok { background: var(--ok-bg); border-left-color: var(--ok-border); }
+.callout.ok .label { color: var(--ok-border); }
+
+/* ---------- Code ---------- */
+
+pre {
+    background: var(--code-bg);
+    color: var(--code-ink);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    overflow-x: auto;
+    font-size: 13.5px;
+    line-height: 1.55;
+    margin: 14px 0;
+    border: 1px solid #000;
+}
+
+pre code {
+    font-family: "SF Mono", "JetBrains Mono", "Fira Code", Menlo, Consolas, monospace;
+    background: none;
+    padding: 0;
+    color: inherit;
+    white-space: pre;
+}
+
+code {
+    font-family: "SF Mono", "JetBrains Mono", "Fira Code", Menlo, Consolas, monospace;
+    background: #eef1f3;
+    color: #0a4b66;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-size: 0.9em;
+}
+
+.code-label {
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin: 14px 0 -8px;
+}
+
+/* ---------- Tables ---------- */
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0;
+    font-size: 14.5px;
+}
+th, td { text-align: left; padding: 8px 12px; border: 1px solid var(--line); vertical-align: top; }
+th { background: #f6f7f7; font-weight: 600; }
+
+/* ---------- Glossary ---------- */
+
+.glossary dl { margin: 0; }
+.glossary dt { font-weight: 700; color: var(--wp-blue-dark); margin-top: 12px; }
+.glossary dd { margin: 2px 0 0; padding-left: 0; color: var(--ink-soft); }
+
+/* ---------- Exercises / challenge ---------- */
+
+.exercise {
+    border: 1px dashed var(--wp-blue);
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    margin: 14px 0;
+    background: #f7fbfd;
+}
+.exercise .label { color: var(--wp-blue-dark); font-weight: 700; }
+
+.challenge {
+    border: 1px solid var(--wp-blue-strong);
+    border-left-width: 5px;
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    margin: 16px 0;
+    background: #eef6fa;
+}
+.challenge .label { color: var(--wp-blue-dark); font-weight: 700; }
+
+/* ---------- Notes ---------- */
+
+.notes textarea {
+    width: 100%;
+    min-height: 180px;
+    resize: vertical;
+    font: inherit;
+    font-size: 14.5px;
+    line-height: 1.55;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: #fffef7;
+    color: var(--ink);
+}
+.notes textarea:focus { outline: 2px solid var(--wp-blue); border-color: var(--wp-blue); }
+.notes-status { font-size: 12px; color: var(--muted); margin-top: 6px; }
+.notes-print { display: none; }
+
+.toolbar { display: flex; gap: 10px; flex-wrap: wrap; margin: 8px 0 0; }
+.btn {
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+    border: 1px solid var(--wp-blue-strong);
+    background: var(--wp-blue-strong);
+    color: #fff;
+    padding: 7px 14px;
+    border-radius: 4px;
+}
+.btn.secondary { background: #fff; color: var(--wp-blue-strong); }
+.btn:hover { background: var(--wp-blue-dark); border-color: var(--wp-blue-dark); color: #fff; }
+
+.crumbs { font-size: 13px; margin: 18px 0 0; }
+.crumbs a { color: var(--wp-blue-strong); text-decoration: none; }
+.crumbs a:hover { text-decoration: underline; }
+
+/* ---------- Print ---------- */
+
+@media print {
+    @page { size: A4; margin: 16mm 14mm; }
+    body { background: #fff; font-size: 11.5pt; line-height: 1.5; }
+    .wrap { max-width: none; padding: 0; }
+    .site-head { background: #fff !important; color: #000; border-bottom: 2px solid var(--wp-blue); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .site-head .kicker, .site-head h1, .site-head .pill { color: #000; }
+    .wmark { background: #fff; border-color: var(--wp-blue); }
+    .wmark svg { filter: none; }
+    .pill { border-color: #999; }
+    section.card { box-shadow: none; border: 1px solid #bbb; break-inside: avoid; page-break-inside: avoid; }
+    h2 { break-after: avoid; page-break-after: avoid; }
+    pre { white-space: pre-wrap; word-wrap: break-word; border-color: #999; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .callout, .exercise, .challenge { break-inside: avoid; page-break-inside: avoid; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .toolbar, .notes-status { display: none !important; }
+    .notes textarea { display: none; }
+    .notes-print { display: block; border: 1px solid #999; border-radius: 6px; padding: 10px 12px; min-height: 40px; white-space: pre-wrap; }
+    .notes-lines { display: block; margin-top: 8px; }
+    .notes-lines span { display: block; border-bottom: 1px solid #bbb; height: 26px; }
+    a { color: #000; text-decoration: none; }
+    .page-break { break-before: page; page-break-before: always; }
+}
+</style>
+</head>
+<body>
+
+<header class="site-head">
+  <div class="wrap">
+    <span class="wmark" aria-hidden="true">
+      <svg viewBox="0 0 100 100" role="img" aria-label="WordPress">
+        <circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" stroke-width="6"/>
+        <path d="M26 36 L40 70 L50 44 L60 70 L74 36" fill="none" stroke="currentColor"
+              stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      </svg>
+    </span>
+    <div class="head-meta">
+      <span class="kicker">Fase 1 · Hooks: el corazón de WordPress · Lección 04</span>
+      <h1>Orden de carga, prioridades y plugin vs theme</h1>
+      <div class="pill-row">
+        <span class="pill">Proyecto: 04-orden-de-carga</span>
+        <span class="pill">Duración: ~50 min</span>
+        <span class="pill">Nivel: Fase 1</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <p class="crumbs"><a href="../../index.html">&larr; Índice del curso</a></p>
+  <main>
+
+    <section class="card">
+      <h2><span class="num">04</span>Objetivos</h2>
+      <p class="lead">Saber QUÉ se ejecuta no basta: hay que controlar CUÁNDO y en qué ORDEN. La prioridad de un hook, el número de argumentos que recibe tu callback y el momento del ciclo de carga en que te enganchas determinan si tu código funciona o pelea contra el core.</p>
+      <ul class="objectives">
+        <li>Dominar el cuarto y quinto parámetro de <code>add_action</code>/<code>add_filter</code>: <strong>priority</strong> (default 10) y <strong>accepted_args</strong> (default 1), y cómo encadenan los callbacks.</li>
+        <li>Conocer la secuencia de arranque (<code>mu-plugins</code> → <code>plugins_loaded</code> → <code>after_setup_theme</code> → <code>init</code> → <code>wp_loaded</code> → request) y saber a qué hook enganchar cada responsabilidad.</li>
+        <li>Decidir qué va en un <strong>plugin</strong> (lógica/datos) y qué en un <strong>theme</strong> (presentación), con el criterio de Magento módulo vs tema/layout.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Modelo mental</h2>
+      <p>Cuando varios callbacks escuchan el mismo hook, WordPress los ejecuta en orden de <strong>prioridad ascendente</strong> (10 antes que 20). A igual prioridad, se ejecutan en el orden en que se registraron. En un filter esto importa muchísimo: la salida de un callback es la entrada del siguiente, así que el orden cambia el resultado final, como en una tubería.</p>
+      <p>El segundo control es <code>accepted_args</code>: aunque el hook pase varios argumentos, tu callback solo recibe los <strong>N primeros</strong> que declares. Si necesitas el tercer argumento de <code>save_post</code> (<code>$update</code>) pero registras con <code>accepted_args = 1</code>, nunca lo verás.</p>
+
+      <div class="callout analogy">
+        <span class="label">Analogía PHP / Laravel / Magento</span>
+        <p>La <strong>priority</strong> de un hook es el <code>sortOrder</code> de los observers o de los <code>around</code> plugins en Magento 2: define quién corre antes y, por tanto, quién ve el valor "más crudo" y quién el "ya transformado". Encadenar varios filters por prioridad es como apilar <code>around</code> plugins por <code>sortOrder</code> en <code>di.xml</code>, o componer un pipeline de Laravel donde el orden de los <code>pipes</code> decide el resultado. Y <code>accepted_args</code> no tiene equivalente directo porque en Magento la firma del método ya fija los argumentos; aquí debes declarar explícitamente cuántos quieres recibir.</p>
+      </div>
+
+      <h3>Prioridad y accepted_args en un filter con varios callbacks</h3>
+      <p>Tres callbacks sobre el mismo filter <code>lesson_04_amount</code>. Corren en orden 10 → 20 → 30; el último necesita el segundo argumento (la divisa), así que se registra con <code>accepted_args = 2</code>.</p>
+
+      <p class="code-label">PHP — pipeline ordenado (100 → -10% → +21% → formato)</p>
+<pre><code>$base = 100.0;
+$result = apply_filters( 'lesson_04_amount', $base, 'EUR' );
+// $result === 'EUR 108.90'
+
+// Priority 10: discount. Only needs the amount (accepted_args = 1).
+add_filter( 'lesson_04_amount', function ( float $a ): float {
+    return $a * 0.9;
+}, 10, 1 );
+
+// Priority 20: tax. Runs AFTER discount because 20 &gt; 10.
+add_filter( 'lesson_04_amount', function ( float $a ): float {
+    return $a * 1.21;
+}, 20, 1 );
+
+// Priority 30: format. Needs the 2nd arg, so accepted_args = 2.
+add_filter( 'lesson_04_amount', function ( float $a, string $currency ): string {
+    return sprintf( '%s %.2f', $currency, $a );
+}, 30, 2 );</code></pre>
+
+      <h3>La secuencia de carga del request</h3>
+      <p>WordPress arranca por fases. Cada fase dispara un action; engancharse en la fase correcta evita errores de "demasiado pronto" (algo aún no existe) o "demasiado tarde" (ya se usó el valor que querías cambiar).</p>
+      <table>
+        <thead>
+          <tr><th>Fase / hook</th><th>Qué está disponible</th><th>Qué hacer aquí</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>mu-plugins</code> (carga)</td><td>Se cargan los must-use plugins antes que todo lo demás.</td><td>Infra que debe correr sí o sí (logging, feature flags).</td></tr>
+          <tr><td><code>plugins_loaded</code></td><td>Todos los plugins normales ya cargados; aún no el theme.</td><td>Bootstrap del plugin, cargar text-domain de plugins, integraciones entre plugins.</td></tr>
+          <tr><td><code>after_setup_theme</code></td><td>El theme activo ya se está inicializando.</td><td><code>add_theme_support()</code>, registrar menús, image sizes (cosas del theme).</td></tr>
+          <tr><td><code>init</code></td><td>Todo cargado; usuario aún no resuelto del request final.</td><td>Registrar CPTs, taxonomies, shortcodes, rewrite rules, REST routes.</td></tr>
+          <tr><td><code>wp_loaded</code></td><td>WordPress totalmente cargado; antes de atender la request concreta.</td><td>Tareas que requieren todo registrado pero no dependen de la query actual.</td></tr>
+          <tr><td>request (<code>wp</code>, <code>template_redirect</code>...)</td><td>Ya hay <code>WP_Query</code>, el post actual, etc.</td><td>Lógica que depende de qué se está pidiendo; redirects, render.</td></tr>
+        </tbody>
+      </table>
+
+      <div class="callout analogy">
+        <span class="label">Analogía PHP / Laravel / Magento</span>
+        <p>Esta secuencia es el equivalente al <em>bootstrap</em> de service providers en Laravel (<code>register()</code> antes que <code>boot()</code>) o a las fases de <code>area</code> y <code>di</code> en Magento: hay un momento para "declarar/registrar" (init ≈ registrar entidades, rutas) y otro para "usar" (la fase de request ≈ controller/observer que ya tiene el contexto). Registrar un CPT en <code>init</code> es como declarar una entidad en el <code>di.xml</code>/<code>db_schema</code> del módulo: tiene que existir antes de que alguien lo pida.</p>
+      </div>
+
+      <h3>Plugin vs theme: dónde va cada responsabilidad</h3>
+      <p>Regla de oro: la <strong>lógica y los datos</strong> (CPTs, taxonomies, REST endpoints, integraciones, reglas de negocio) viven en un <strong>plugin</strong>; la <strong>presentación</strong> (plantillas, markup, estilos, <code>theme.json</code>) vive en el <strong>theme</strong>. El test mental: "si el cliente cambia de theme mañana, ¿qué debe sobrevivir?". Todo lo que debe sobrevivir es plugin.</p>
+
+      <p class="code-label">PHP — cada cosa en su sitio y su hook</p>
+<pre><code>// PLUGIN: data/logic. Survives a theme switch.
+add_action( 'init', function (): void {
+    register_post_type( 'book', array( /* ... */ ) );
+} );
+
+// THEME (functions.php): presentation concerns only.
+add_action( 'after_setup_theme', function (): void {
+    add_theme_support( 'post-thumbnails' );
+    register_nav_menus( array( 'primary' =&gt; 'Primary Menu' ) );
+} );
+
+// THEME: enqueue the theme's stylesheet.
+add_action( 'wp_enqueue_scripts', function (): void {
+    wp_enqueue_style( 'main', get_stylesheet_uri(), array(), '1.0.0' );
+} );</code></pre>
+
+      <div class="callout analogy">
+        <span class="label">Analogía PHP / Laravel / Magento</span>
+        <p>Plugin ≈ <strong>módulo</strong> de Magento (<code>app/code</code>): entidades, observers, lógica de negocio, schema. Theme ≈ <strong>tema</strong> + capa <code>view/frontend</code> (layout XML, <code>.phtml</code>, <code>_files</code>): solo presentación. Igual que en Magento no metes la definición de un entity type dentro de un <code>.phtml</code>, en WordPress no registras un CPT dentro de <code>functions.php</code> del theme si quieres que los datos sobrevivan al cambio de theme.</p>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Práctica guiada</h2>
+      <p>Construye el plugin <code>04-orden-de-carga/plugin/</code> que demuestra prioridades y <code>accepted_args</code>, y traza la secuencia de carga. Pasos:</p>
+      <ol>
+        <li>Crea el plugin file con header (Text Domain <code>lesson-04</code>) y el guard <code>ABSPATH</code>.</li>
+        <li>Registra tres callbacks sobre <code>lesson_04_amount</code> con prioridades 10, 20 y 30; el de prioridad 30 con <code>accepted_args = 2</code> para recibir la divisa.</li>
+        <li>Expón un shortcode <code>[lesson_04_amount]</code> en <code>init</code> que imprima el resultado del pipeline.</li>
+        <li>Reusa un callback <code>trace_boot</code> en <code>plugins_loaded</code>, <code>after_setup_theme</code>, <code>init</code> y <code>wp_loaded</code> que loguee <code>current_action()</code>.</li>
+        <li>Enlaza por symlink, activa con <code>ddev wp plugin activate lesson-04</code> y comprueba el resultado y el orden en los logs.</li>
+      </ol>
+
+      <div class="callout warn">
+        <span class="label">Error común</span>
+        <p><strong>Síntoma:</strong> tu callback recibe <code>null</code> (o lanza un <code>TypeError</code>) en un argumento que el hook claramente "debería" pasar, p. ej. <code>$currency</code> llega vacío en el formateador.<br>
+           <strong>Causa raíz:</strong> registraste el hook con un <code>accepted_args</code> demasiado bajo (o lo omitiste, quedando en 1). WordPress solo entrega a tu callback los primeros <code>accepted_args</code> argumentos del <code>do_action</code>/<code>apply_filters</code>; el resto nunca se pasan, aunque tu firma de función los declare. Es el desajuste clásico al venir de Magento, donde la firma del método ya determinaba los argumentos.<br>
+           <strong>Arreglo:</strong> sube <code>accepted_args</code> al número exacto de parámetros que tu callback consume (aquí 2: <code>add_filter('lesson_04_amount', $cb, 30, 2)</code>). Nunca dependas del default 1 cuando uses el segundo argumento en adelante.</p>
+      </div>
+
+      <div class="callout ok">
+        <span class="label">Verifícalo</span>
+        <p>Con el plugin activo: <code>ddev wp eval 'echo do_shortcode("[lesson_04_amount]");'</code> debe imprimir <code>EUR 108.90</code> (100 × 0.9 × 1.21, formateado). Si sale <code>108.90</code> sin la divisa, te falta <code>accepted_args = 2</code> en el callback de prioridad 30. Para el orden de carga: <code>ddev logs | grep "lesson-04 boot"</code> debe mostrar las líneas en este orden exacto: <code>plugins_loaded</code>, <code>after_setup_theme</code>, <code>init</code>, <code>wp_loaded</code>.</p>
+      </div>
+    </section>
+
+    <section class="card glossary">
+      <h2>Mini-glosario</h2>
+      <dl>
+        <dt>priority</dt><dd>4.º argumento de <code>add_action</code>/<code>add_filter</code> (default 10). Menor número = se ejecuta antes. A igual prioridad, gana el orden de registro.</dd>
+        <dt>accepted_args</dt><dd>5.º argumento (default 1). Cuántos de los argumentos del hook se pasan a tu callback. Súbelo si usas el 2.º en adelante.</dd>
+        <dt><code>plugins_loaded</code></dt><dd>Action que se dispara cuando todos los plugins ya están cargados pero el theme aún no; sitio canónico para el bootstrap de un plugin.</dd>
+        <dt><code>after_setup_theme</code></dt><dd>Action para configurar el theme (<code>add_theme_support</code>, menús, image sizes); corre después de <code>plugins_loaded</code>.</dd>
+        <dt><code>init</code></dt><dd>Action donde todo está cargado; momento estándar para registrar CPTs, taxonomies, shortcodes y rutas.</dd>
+        <dt>mu-plugins</dt><dd>Must-use plugins en <code>wp-content/mu-plugins</code>; se cargan siempre y antes que los plugins normales, sin poder desactivarse desde el admin.</dd>
+      </dl>
+    </section>
+
+    <section class="card">
+      <h2>Ejercicios</h2>
+      <div class="exercise">
+        <span class="label">Ejercicio 1</span>
+        <p>Añade un cuarto callback al filter <code>lesson_04_amount</code> con prioridad 5 que redondee la base a la decena más cercana ANTES del descuento. Verifica con el shortcode que el resultado cambia y razona por qué la prioridad 5 lo coloca antes del descuento (prioridad 10).</p>
+      </div>
+      <div class="exercise">
+        <span class="label">Ejercicio 2</span>
+        <p>Engancha a <code>save_post</code> un callback que necesite los tres argumentos del hook (<code>$post_id</code>, <code>$post</code>, <code>$update</code>) y registra con <code>accepted_args = 3</code>. Dentro, loguea si es alta o actualización. Comprueba que con <code>accepted_args = 1</code> el tercer argumento llega como <code>null</code> y explica por qué.</p>
+      </div>
+      <div class="challenge">
+        <span class="label">Reto</span>
+        <p>Reorganiza una mini-feature "libros": registra el CPT <code>book</code> en un plugin (<code>init</code>) y deja en el theme solo su plantilla <code>single-book.php</code> y el <code>wp_enqueue_scripts</code> de sus estilos. Demuestra que al desactivar el plugin desaparecen los datos pero el theme sigue cargando, y al cambiar de theme los <code>book</code> siguen existiendo. Justifica por qué <code>register_post_type</code> NO debe ir en <code>functions.php</code> del theme.</p>
+      </div>
+    </section>
+
+    <section class="card notes">
+      <h2>Mis notas</h2>
+      <p class="notes-status" id="notesStatus">Se guardan automáticamente en este navegador.</p>
+      <textarea id="noteBox" data-note-id="4" placeholder="Tus notas de esta lección…"></textarea>
+      <div class="toolbar">
+        <button class="btn secondary" type="button" onclick="window.print()">Imprimir / PDF</button>
+      </div>
+      <div class="notes-print" id="notesPrint"></div>
+      <div class="notes-lines" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span><span></span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Recap y qué sigue</h2>
+      <p><strong>Recap:</strong> el orden lo es todo. La <strong>priority</strong> (default 10) decide qué callback corre antes y, en un filter, cómo encadenan las transformaciones; <strong>accepted_args</strong> (default 1) decide cuántos argumentos recibe tu callback. La secuencia de arranque <code>mu-plugins</code> → <code>plugins_loaded</code> → <code>after_setup_theme</code> → <code>init</code> → <code>wp_loaded</code> → request te dice DÓNDE engancharte: registrar en <code>init</code>, configurar el theme en <code>after_setup_theme</code>, bootstrap del plugin en <code>plugins_loaded</code>. Y la separación de responsabilidades — lógica/datos en el plugin (módulo), presentación en el theme (view) — mantiene tu código portable, igual que en Magento.</p>
+      <p><strong>Qué sigue:</strong> con los hooks dominados, en la Fase 2 construirás un <strong>classic theme</strong> desde cero y verás la <em>template hierarchy</em> — cómo WordPress elige qué plantilla renderiza cada request, el equivalente al layout/handle resolution de Magento.</p>
+    </section>
+
+  </main>
+</div>
+
+<footer class="site-foot">
+  <span class="wmark" aria-hidden="true">
+    <svg viewBox="0 0 100 100" role="img" aria-label="WordPress">
+      <circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" stroke-width="6"/>
+      <path d="M26 36 L40 70 L50 44 L60 70 L74 36" fill="none" stroke="currentColor"
+            stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    </svg>
+  </span>
+  <span>WordPress de 0 a experto · Lección 04 — Orden de carga, prioridades y plugin vs theme</span>
+</footer>
+
+<script>
+(function () {
+  var box = document.getElementById('noteBox');
+  if (!box) return;
+  var N = box.getAttribute('data-note-id');
+  var KEY = 'wpCourse:note:' + N;
+  var status = document.getElementById('notesStatus');
+  var printDiv = document.getElementById('notesPrint');
+
+  try { box.value = localStorage.getItem(KEY) || ''; } catch (e) {}
+
+  var t;
+  box.addEventListener('input', function () {
+    try {
+      localStorage.setItem(KEY, box.value);
+      if (status) {
+        status.textContent = 'Guardado.';
+        clearTimeout(t);
+        t = setTimeout(function () {
+          status.textContent = 'Se guardan automáticamente en este navegador.';
+        }, 1200);
+      }
+    } catch (e) {
+      if (status) status.textContent = 'No se pudo guardar (localStorage no disponible).';
+    }
+  });
+
+  // Sincroniza si se editan las notas en otra pestaña (p. ej. el índice).
+  window.addEventListener('storage', function (e) {
+    if (e.key === KEY) { box.value = e.newValue || ''; }
+  });
+
+  // Vuelca el texto a un div imprimible antes de imprimir.
+  window.addEventListener('beforeprint', function () {
+    if (printDiv) printDiv.textContent = box.value;
+  });
+})();
+</script>
+</body>
+</html>

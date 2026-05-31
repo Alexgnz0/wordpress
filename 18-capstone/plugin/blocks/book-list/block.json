@@ -1,0 +1,23 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "book-reviews/book-list",
+	"version": "1.0.0",
+	"title": "Book List",
+	"category": "widgets",
+	"icon": "book",
+	"description": "Server-rendered list of recent book reviews.",
+	"textdomain": "lesson-18",
+	"keywords": [ "book", "review", "list" ],
+	"supports": {
+		"html": false,
+		"align": [ "wide", "full" ]
+	},
+	"attributes": {
+		"count": {
+			"type": "number",
+			"default": 0
+		}
+	},
+	"editorScript": "file:./index.js"
+}

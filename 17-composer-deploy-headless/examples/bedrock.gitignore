@@ -1,0 +1,28 @@
+# Lesson 17 — .gitignore de ejemplo para un proyecto WordPress Composer-based.
+# (Renómbralo a ".gitignore" en la raíz del proyecto Bedrock.)
+
+# Secretos y config local: NUNCA en git.
+/.env
+/.env.*
+!/.env.example
+
+# Lo que Composer regenera (declarado en composer.json / composer.lock).
+/vendor/
+/web/wp/                 # core de WordPress (dependencia de Composer)
+/web/app/plugins/        # plugins instalados por Composer (wpackagist)
+/web/app/mu-plugins/*    # mu-plugins de terceros (Composer)
+
+# ...pero SÍ versionamos nuestro código propio dentro de app:
+!/web/app/themes/
+!/web/app/mu-plugins/
+!/web/app/mu-plugins/.gitkeep
+
+# Datos, no código: jamás en el artifact ni en git.
+/web/app/uploads/        # media: volumen persistente o storage externo (S3)
+/web/app/cache/
+/web/app/upgrade/
+
+# Build / logs / SO.
+/node_modules/
+*.log
+.DS_Store

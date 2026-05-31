@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hooks a fondo: actions &amp; filters — WordPress de 0 a experto</title>
+<style>
+/*
+ * notes.css — Identidad visual WordPress para los manuales de lección.
+ * Se EMBEBE INLINE en cada NN-*/notes/leccion-NN-*.html (archivo autocontenido).
+ * Paleta: WordPress blue. Tipografía: system-ui. Print-friendly A4.
+ */
+
+:root {
+    --wp-blue: #21759b;
+    --wp-blue-strong: #0073aa;
+    --wp-blue-dark: #135e7c;
+    --ink: #1e1e1e;
+    --ink-soft: #3c434a;
+    --muted: #646970;
+    --line: #dcdcde;
+    --bg: #f0f0f1;
+    --card: #ffffff;
+    --code-bg: #1e1e1e;
+    --code-ink: #e6e6e6;
+    --analogy-bg: #eef6fa;
+    --analogy-border: #21759b;
+    --warn-bg: #fcf3e6;
+    --warn-border: #d98500;
+    --warn-ink: #8a5300;
+    --ok-bg: #edf7ed;
+    --ok-border: #46883b;
+    --radius: 6px;
+    --maxw: 880px;
+}
+
+* { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, Roboto,
+        "Helvetica Neue", Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.65;
+}
+
+.wrap {
+    max-width: var(--maxw);
+    margin: 0 auto;
+    padding: 0 24px 80px;
+}
+
+/* ---------- Header / Footer with WordPress "W" logo ---------- */
+
+.site-head {
+    background: linear-gradient(180deg, var(--wp-blue-strong), var(--wp-blue-dark));
+    color: #fff;
+    border-bottom: 4px solid var(--wp-blue-dark);
+}
+
+.site-head .wrap {
+    padding-top: 28px;
+    padding-bottom: 28px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+.wmark {
+    flex: 0 0 auto;
+    width: 56px;
+    height: 56px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 50%;
+}
+
+.wmark svg { width: 38px; height: 38px; display: block; }
+
+.head-meta { display: flex; flex-direction: column; gap: 4px; }
+
+.kicker {
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-size: 12px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.85);
+}
+
+.site-head h1 { margin: 0; font-size: 26px; line-height: 1.2; font-weight: 700; }
+
+.pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+
+.pill {
+    font-size: 12px;
+    background: rgba(255, 255, 255, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    color: #fff;
+    padding: 2px 10px;
+    border-radius: 999px;
+}
+
+.site-foot {
+    border-top: 1px solid var(--line);
+    background: #fff;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.site-foot .wrap {
+    padding: 18px 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    justify-content: center;
+}
+
+.site-foot .wmark {
+    width: 30px; height: 30px;
+    background: #f0f0f1;
+    border-color: var(--line);
+}
+
+.site-foot .wmark svg { width: 20px; height: 20px; }
+
+/* ---------- Content ---------- */
+
+main { background: transparent; }
+
+section.card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 22px 26px;
+    margin: 22px 0;
+    box-shadow: 0 1px 0 rgba(0, 0, 0, 0.02);
+}
+
+h2 {
+    font-size: 21px;
+    margin: 0 0 12px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--line);
+    color: var(--ink);
+}
+
+h2 .num {
+    color: var(--wp-blue);
+    font-variant-numeric: tabular-nums;
+    margin-right: 8px;
+}
+
+h3 { font-size: 17px; margin: 20px 0 8px; color: var(--ink-soft); }
+
+p { margin: 10px 0; }
+
+a { color: var(--wp-blue-strong); }
+
+ul, ol { margin: 10px 0; padding-left: 22px; }
+li { margin: 4px 0; }
+
+.lead { font-size: 17px; color: var(--ink-soft); }
+
+.objectives { list-style: none; padding-left: 0; }
+.objectives li { padding-left: 26px; position: relative; }
+.objectives li::before {
+    content: "";
+    position: absolute;
+    left: 4px; top: 9px;
+    width: 9px; height: 9px;
+    border-radius: 2px;
+    background: var(--wp-blue);
+}
+
+/* ---------- Callouts ---------- */
+
+.callout {
+    border-left: 4px solid var(--line);
+    border-radius: 0 var(--radius) var(--radius) 0;
+    padding: 14px 18px;
+    margin: 16px 0;
+    background: #fafafa;
+}
+
+.callout .label {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 6px;
+}
+
+.callout.analogy { background: var(--analogy-bg); border-left-color: var(--analogy-border); }
+.callout.analogy .label { color: var(--wp-blue-dark); }
+
+.callout.warn { background: var(--warn-bg); border-left-color: var(--warn-border); }
+.callout.warn .label { color: var(--warn-ink); }
+
+.callout.ok { background: var(--ok-bg); border-left-color: var(--ok-border); }
+.callout.ok .label { color: var(--ok-border); }
+
+/* ---------- Code ---------- */
+
+pre {
+    background: var(--code-bg);
+    color: var(--code-ink);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    overflow-x: auto;
+    font-size: 13.5px;
+    line-height: 1.55;
+    margin: 14px 0;
+    border: 1px solid #000;
+}
+
+pre code {
+    font-family: "SF Mono", "JetBrains Mono", "Fira Code", Menlo, Consolas, monospace;
+    background: none;
+    padding: 0;
+    color: inherit;
+    white-space: pre;
+}
+
+code {
+    font-family: "SF Mono", "JetBrains Mono", "Fira Code", Menlo, Consolas, monospace;
+    background: #eef1f3;
+    color: #0a4b66;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-size: 0.9em;
+}
+
+.code-label {
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin: 14px 0 -8px;
+}
+
+/* ---------- Tables ---------- */
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0;
+    font-size: 14.5px;
+}
+th, td { text-align: left; padding: 8px 12px; border: 1px solid var(--line); vertical-align: top; }
+th { background: #f6f7f7; font-weight: 600; }
+
+/* ---------- Glossary ---------- */
+
+.glossary dl { margin: 0; }
+.glossary dt { font-weight: 700; color: var(--wp-blue-dark); margin-top: 12px; }
+.glossary dd { margin: 2px 0 0; padding-left: 0; color: var(--ink-soft); }
+
+/* ---------- Exercises / challenge ---------- */
+
+.exercise {
+    border: 1px dashed var(--wp-blue);
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    margin: 14px 0;
+    background: #f7fbfd;
+}
+.exercise .label { color: var(--wp-blue-dark); font-weight: 700; }
+
+.challenge {
+    border: 1px solid var(--wp-blue-strong);
+    border-left-width: 5px;
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    margin: 16px 0;
+    background: #eef6fa;
+}
+.challenge .label { color: var(--wp-blue-dark); font-weight: 700; }
+
+/* ---------- Notes ---------- */
+
+.notes textarea {
+    width: 100%;
+    min-height: 180px;
+    resize: vertical;
+    font: inherit;
+    font-size: 14.5px;
+    line-height: 1.55;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: #fffef7;
+    color: var(--ink);
+}
+.notes textarea:focus { outline: 2px solid var(--wp-blue); border-color: var(--wp-blue); }
+.notes-status { font-size: 12px; color: var(--muted); margin-top: 6px; }
+.notes-print { display: none; }
+
+.toolbar { display: flex; gap: 10px; flex-wrap: wrap; margin: 8px 0 0; }
+.btn {
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+    border: 1px solid var(--wp-blue-strong);
+    background: var(--wp-blue-strong);
+    color: #fff;
+    padding: 7px 14px;
+    border-radius: 4px;
+}
+.btn.secondary { background: #fff; color: var(--wp-blue-strong); }
+.btn:hover { background: var(--wp-blue-dark); border-color: var(--wp-blue-dark); color: #fff; }
+
+.crumbs { font-size: 13px; margin: 18px 0 0; }
+.crumbs a { color: var(--wp-blue-strong); text-decoration: none; }
+.crumbs a:hover { text-decoration: underline; }
+
+/* ---------- Print ---------- */
+
+@media print {
+    @page { size: A4; margin: 16mm 14mm; }
+    body { background: #fff; font-size: 11.5pt; line-height: 1.5; }
+    .wrap { max-width: none; padding: 0; }
+    .site-head { background: #fff !important; color: #000; border-bottom: 2px solid var(--wp-blue); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .site-head .kicker, .site-head h1, .site-head .pill { color: #000; }
+    .wmark { background: #fff; border-color: var(--wp-blue); }
+    .wmark svg { filter: none; }
+    .pill { border-color: #999; }
+    section.card { box-shadow: none; border: 1px solid #bbb; break-inside: avoid; page-break-inside: avoid; }
+    h2 { break-after: avoid; page-break-after: avoid; }
+    pre { white-space: pre-wrap; word-wrap: break-word; border-color: #999; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .callout, .exercise, .challenge { break-inside: avoid; page-break-inside: avoid; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .toolbar, .notes-status { display: none !important; }
+    .notes textarea { display: none; }
+    .notes-print { display: block; border: 1px solid #999; border-radius: 6px; padding: 10px 12px; min-height: 40px; white-space: pre-wrap; }
+    .notes-lines { display: block; margin-top: 8px; }
+    .notes-lines span { display: block; border-bottom: 1px solid #bbb; height: 26px; }
+    a { color: #000; text-decoration: none; }
+    .page-break { break-before: page; page-break-before: always; }
+}
+</style>
+</head>
+<body>
+
+<header class="site-head">
+  <div class="wrap">
+    <span class="wmark" aria-hidden="true">
+      <svg viewBox="0 0 100 100" role="img" aria-label="WordPress">
+        <circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" stroke-width="6"/>
+        <path d="M26 36 L40 70 L50 44 L60 70 L74 36" fill="none" stroke="currentColor"
+              stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      </svg>
+    </span>
+    <div class="head-meta">
+      <span class="kicker">Fase 1 · Hooks: el corazón de WordPress · Lección 03</span>
+      <h1>Hooks a fondo: actions &amp; filters</h1>
+      <div class="pill-row">
+        <span class="pill">Proyecto: 03-actions-y-filters</span>
+        <span class="pill">Duración: ~60 min</span>
+        <span class="pill">Nivel: Fase 1</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <p class="crumbs"><a href="../../index.html">&larr; Índice del curso</a></p>
+  <main>
+
+    <section class="card">
+      <h2><span class="num">03</span>Objetivos</h2>
+      <p class="lead">Los hooks son el mecanismo de extensión central de WordPress: te permiten inyectar comportamiento en el core, los plugins y los themes sin tocar su código. Hay dos tipos, y la diferencia entre ellos lo es todo.</p>
+      <ul class="objectives">
+        <li>Distinguir <strong>actions</strong> (efecto colateral, no devuelven) de <strong>filters</strong> (transforman y SIEMPRE devuelven un valor), y saber cuándo usar cada uno.</li>
+        <li>Enganchar con <code>add_action</code> / <code>add_filter</code> y disparar con <code>do_action</code> / <code>apply_filters</code>, incluyendo la creación de hooks propios como extension points.</li>
+        <li>Manejar el ciclo de vida de un hook: <code>remove_action</code>, <code>remove_filter</code>, <code>has_filter</code>, <code>current_filter</code> y <code>did_action</code>.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Modelo mental</h2>
+      <p>WordPress no tiene un contenedor de DI ni un sistema de eventos tipado. En su lugar, el core invoca puntos de extensión con nombre (strings) en momentos concretos del request: estos son los <strong>hooks</strong>. Tú te suscribes con un callback. Es un patrón Observer implementado con un registro global (<code>$wp_filter</code>) y funciones globales.</p>
+      <p>Hay exactamente dos sabores, y comparten infraestructura interna (de hecho un action es internamente un filter cuyo valor de retorno se ignora):</p>
+      <ul>
+        <li><strong>Action</strong>: "ha pasado algo, reacciona". El core hace <code>do_action('save_post', ...)</code> y tú ejecutas un efecto colateral (guardar, encolar un asset, loguear). No devuelves nada.</li>
+        <li><strong>Filter</strong>: "voy a usar este valor, ¿quieres modificarlo?". El core hace <code>$x = apply_filters('the_content', $x)</code> y tú recibes <code>$x</code>, lo transformas y lo <strong>devuelves</strong>. Si no lo devuelves, lo destruyes.</li>
+      </ul>
+
+      <div class="callout analogy">
+        <span class="label">Analogía PHP / Laravel / Magento</span>
+        <p>Un <strong>action</strong> es un <em>event/observer</em> de Magento: declaras un observer en <code>events.xml</code> y reaccionas a <code>$observer-&gt;getEvent()</code> sin devolver nada — como <code>Event::listen()</code> en Laravel. Un <strong>filter</strong> es un <em>plugin</em> tipo <code>around</code>/<code>before</code> de Magento 2 o un <code>pipe</code> en un pipeline de Laravel: recibe un valor, lo transforma y lo retorna para que continúe la cadena. La regla de oro: si tu observer de Magento no tocaba el valor de retorno, es un action; si interceptabas y devolvías un resultado modificado, es un filter.</p>
+      </div>
+
+      <h3>Actions: do_action / add_action</h3>
+      <p>Engánchate con <code>add_action( $hook, $callback, $priority = 10, $accepted_args = 1 )</code>. El callback ejecuta su efecto y no retorna. El core (o tú) dispara con <code>do_action( $hook, ...$args )</code>. Varios callbacks pueden escuchar el mismo hook; se ejecutan por prioridad ascendente.</p>
+
+      <p class="code-label">PHP — action en init y wp_footer</p>
+<pre><code>add_action( 'init', function (): void {
+    // Side effect: register a shortcode. Nothing is returned.
+    add_shortcode( 'hello', fn() =&gt; esc_html__( 'Hello', 'lesson-03' ) );
+} );
+
+add_action( 'wp_footer', function (): void {
+    // Echo output near &lt;/body&gt;. The hook's job is to emit, not to return.
+    echo '&lt;!-- rendered by lesson-03 --&gt;';
+} );</code></pre>
+
+      <h3>Filters: apply_filters / add_filter</h3>
+      <p>Misma firma para engancharte: <code>add_filter( $hook, $callback, $priority, $accepted_args )</code>. La diferencia es el contrato del callback: <strong>recibe el valor como primer argumento y debe devolverlo</strong>. El core lo invoca con <code>$value = apply_filters( $hook, $value, ...$extra )</code>, encadenando la salida de un callback como entrada del siguiente.</p>
+
+      <p class="code-label">PHP — filter sobre the_content</p>
+<pre><code>add_filter( 'the_content', function ( string $content ): string {
+    if ( ! is_singular() ) {
+        return $content; // Always return, even when you do nothing.
+    }
+    return $content . '&lt;p class="cta"&gt;Gracias por leer.&lt;/p&gt;';
+} );</code></pre>
+
+      <h3>Crear tus propios hooks</h3>
+      <p>Exponer extension points en tu plugin es idéntico a lo que hace el core: dispara un action para anunciar un evento, o aplica un filter para dejar que otros transformen un valor antes de usarlo. Documenta siempre el hook con un docblock.</p>
+
+      <p class="code-label">PHP — custom action y custom filter</p>
+<pre><code>// Custom action: announce that something happened.
+do_action( 'lesson_03_after_render', $post );
+
+// Custom filter: let others change a value before you use it.
+$label = apply_filters( 'lesson_03_reading_time_label', $default_label, $minutes, $words );
+echo esc_html( $label );</code></pre>
+
+      <h3>Hooks frecuentes que verás todo el tiempo</h3>
+      <table>
+        <thead>
+          <tr><th>Hook</th><th>Tipo</th><th>Para qué</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>init</code></td><td>action</td><td>Registrar CPTs, taxonomies, shortcodes, rewrite rules.</td></tr>
+          <tr><td><code>wp_enqueue_scripts</code></td><td>action</td><td>Encolar CSS/JS del front end con <code>wp_enqueue_script/style</code>.</td></tr>
+          <tr><td><code>the_content</code></td><td>filter</td><td>Transformar el HTML del cuerpo del post antes de imprimirlo.</td></tr>
+          <tr><td><code>save_post</code></td><td>action</td><td>Reaccionar al guardar un post (guardar meta, invalidar cache).</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Introspección y desenganche</h3>
+      <p>El registro de hooks es inspeccionable y mutable en runtime. Para quitar un callback de core o de otro plugin debes pasar la <strong>misma identidad de callback y la misma prioridad</strong> con la que se registró.</p>
+
+      <p class="code-label">PHP — API de introspección</p>
+<pre><code>// Remove a core callback (must match callable + priority).
+remove_filter( 'the_content', 'wpautop' );
+
+// Did this action already run? Returns the number of times.
+if ( did_action( 'init' ) ) { /* init already happened */ }
+
+// Is anything listening? (false, or the priority of the first match).
+$priority = has_filter( 'the_content', 'wpautop' );
+
+// Which hook am I inside right now? Useful for shared callbacks.
+$hook = current_filter(); // e.g. 'the_content' (also works for actions).
+
+// Removing a method on an object instance:
+remove_action( 'init', array( $my_object, 'boot' ), 10 );</code></pre>
+    </section>
+
+    <section class="card">
+      <h2>Práctica guiada</h2>
+      <p>Construye el plugin de demo de esta lección (<code>03-actions-y-filters/plugin/</code>): engancha una <strong>action</strong> a <code>init</code> y a <code>wp_footer</code>, y un <strong>filter</strong> a <code>the_content</code> que añade un "reading time". Luego expón un filter propio (<code>lesson_03_reading_time_label</code>) y una action propia (<code>lesson_03_after_render</code>). Sigue estos pasos:</p>
+      <ol>
+        <li>Crea el plugin file con su header (Plugin Name, Text Domain <code>lesson-03</code>) y el guard <code>if ( ! defined( 'ABSPATH' ) ) { exit; }</code>.</li>
+        <li>Registra la action de <code>init</code> (loguea) y la de <code>wp_footer</code> (imprime un comentario HTML).</li>
+        <li>Registra el filter de <code>the_content</code>: calcula minutos, construye la etiqueta vía <code>apply_filters('lesson_03_reading_time_label', ...)</code> y <strong>devuelve</strong> el contenido + nota.</li>
+        <li>Enlaza por symlink a <code>wp-content/plugins/lesson-03</code> y actívalo con <code>ddev wp plugin activate lesson-03</code>.</li>
+        <li>Abre una entrada y comprueba la nota; mira el HTML para el comentario del footer; revisa los logs con <code>ddev logs | grep lesson-03</code>.</li>
+      </ol>
+
+      <div class="callout warn">
+        <span class="label">Error común</span>
+        <p><strong>Síntoma:</strong> al activar el plugin, TODOS los posts del sitio aparecen en blanco (el cuerpo desaparece).<br>
+           <strong>Causa raíz:</strong> el callback enganchado a <code>the_content</code> no devuelve el valor. Un filter cuyo callback termina sin <code>return</code> (o con un <code>return;</code> vacío, o solo hace <code>echo</code>) entrega <code>null</code> al siguiente filter de la cadena, y <code>apply_filters</code> propaga ese <code>null</code> hasta que <code>the_content()</code> imprime una cadena vacía. Es el error #1 al venir de "events" de Magento, donde el observer típico no devolvía nada.<br>
+           <strong>Arreglo:</strong> garantiza que TODA rama del callback devuelve la cadena: <code>return $content;</code> incluso cuando no la modificas, y nunca uses <code>echo</code> dentro de un filter.</p>
+      </div>
+
+      <div class="callout ok">
+        <span class="label">Verifícalo</span>
+        <p>Con el plugin activo en <code>https://wordpress.test</code>: abre cualquier post y confirma que aparece "Estimated reading time: N minutes." al final del cuerpo. Ver el código fuente (Ctrl+U) y busca <code>&lt;!-- lesson-03 was here --&gt;</code> cerca del cierre del documento. En consola: <code>ddev wp eval 'var_dump( did_action("init") );'</code> debe imprimir un entero &gt; 0, y <code>ddev wp eval 'var_dump( has_filter("the_content", "Lesson03\\\\append_reading_time") );'</code> debe devolver la prioridad (10).</p>
+      </div>
+    </section>
+
+    <section class="card glossary">
+      <h2>Mini-glosario</h2>
+      <dl>
+        <dt>Action hook</dt><dd>Punto de extensión disparado con <code>do_action()</code>; los callbacks enganchados ejecutan efectos colaterales y no devuelven valor.</dd>
+        <dt>Filter hook</dt><dd>Punto de extensión disparado con <code>apply_filters($value, ...)</code>; el callback recibe un valor, lo transforma y DEBE devolverlo.</dd>
+        <dt>Callback</dt><dd>El callable (closure, función, <code>[$obj, 'method']</code> o <code>'Class::method'</code>) que se registra con <code>add_action</code>/<code>add_filter</code>.</dd>
+        <dt>accepted_args</dt><dd>Cuántos argumentos recibe tu callback del hook; por defecto 1. Si el hook pasa más contexto y lo necesitas, súbelo.</dd>
+        <dt><code>$wp_filter</code></dt><dd>El registro global donde WordPress guarda todos los callbacks por hook y prioridad. Tanto actions como filters viven aquí.</dd>
+        <dt><code>current_filter()</code></dt><dd>Devuelve el nombre del hook que se está ejecutando ahora mismo; útil para callbacks compartidos entre varios hooks.</dd>
+      </dl>
+    </section>
+
+    <section class="card">
+      <h2>Ejercicios</h2>
+      <div class="exercise">
+        <span class="label">Ejercicio 1</span>
+        <p>Engancha un filter a <code>the_title</code> que, solo en el admin y solo para posts en estado <code>draft</code>, antepone <code>[BORRADOR] </code> al título. Recuerda devolver siempre el título (modificado o no). Pista: el hook pasa <code>$title</code> y <code>$post_id</code>, así que necesitarás <code>accepted_args = 2</code>.</p>
+      </div>
+      <div class="exercise">
+        <span class="label">Ejercicio 2</span>
+        <p>Implementa un listener para tu propia action <code>lesson_03_after_render</code> que incremente un contador en <code>wp_options</code> (por ejemplo con <code>update_option</code>) cada vez que se renderiza un post singular. Verifica el valor con <code>ddev wp option get lesson_03_render_count</code>.</p>
+      </div>
+      <div class="challenge">
+        <span class="label">Reto</span>
+        <p>Desde un segundo plugin (sin tocar el de la lección), usa <code>add_filter('lesson_03_reading_time_label', ...)</code> para cambiar el texto del reading time a español con formato propio, y usa <code>remove_filter('the_content', 'wpautop')</code> con la prioridad correcta para desactivar el auto-párrafo del core. Comprueba con <code>has_filter</code> antes y después que el desenganche funcionó, y explica por qué pasar mal la prioridad haría que <code>remove_filter</code> devolviera <code>false</code> sin error.</p>
+      </div>
+    </section>
+
+    <section class="card notes">
+      <h2>Mis notas</h2>
+      <p class="notes-status" id="notesStatus">Se guardan automáticamente en este navegador.</p>
+      <textarea id="noteBox" data-note-id="3" placeholder="Tus notas de esta lección…"></textarea>
+      <div class="toolbar">
+        <button class="btn secondary" type="button" onclick="window.print()">Imprimir / PDF</button>
+      </div>
+      <div class="notes-print" id="notesPrint"></div>
+      <div class="notes-lines" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span><span></span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Recap y qué sigue</h2>
+      <p><strong>Recap:</strong> los hooks son el sistema Observer global de WordPress. Las <strong>actions</strong> reaccionan a eventos y no devuelven nada (<code>do_action</code> / <code>add_action</code>); los <strong>filters</strong> transforman un valor y SIEMPRE lo devuelven (<code>apply_filters</code> / <code>add_filter</code>). Puedes crear tus propios hooks como extension points, e inspeccionar o desenganchar el registro con <code>has_filter</code>, <code>did_action</code>, <code>current_filter</code>, <code>remove_action</code> y <code>remove_filter</code>. La diferencia clave — action no devuelve, filter sí — es la causa raíz del bug más típico al venir de Magento.</p>
+      <p><strong>Qué sigue:</strong> en la lección 04 veremos cómo el <strong>orden</strong> de esos callbacks (prioridad y <code>accepted_args</code>) cambia el resultado, y en qué momento del ciclo de carga (<code>plugins_loaded</code> → <code>after_setup_theme</code> → <code>init</code> → <code>wp_loaded</code>) debe engancharse cada cosa — además de dónde va la lógica (plugin) y dónde la presentación (theme).</p>
+    </section>
+
+  </main>
+</div>
+
+<footer class="site-foot">
+  <span class="wmark" aria-hidden="true">
+    <svg viewBox="0 0 100 100" role="img" aria-label="WordPress">
+      <circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" stroke-width="6"/>
+      <path d="M26 36 L40 70 L50 44 L60 70 L74 36" fill="none" stroke="currentColor"
+            stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    </svg>
+  </span>
+  <span>WordPress de 0 a experto · Lección 03 — Hooks a fondo: actions &amp; filters</span>
+</footer>
+
+<script>
+(function () {
+  var box = document.getElementById('noteBox');
+  if (!box) return;
+  var N = box.getAttribute('data-note-id');
+  var KEY = 'wpCourse:note:' + N;
+  var status = document.getElementById('notesStatus');
+  var printDiv = document.getElementById('notesPrint');
+
+  try { box.value = localStorage.getItem(KEY) || ''; } catch (e) {}
+
+  var t;
+  box.addEventListener('input', function () {
+    try {
+      localStorage.setItem(KEY, box.value);
+      if (status) {
+        status.textContent = 'Guardado.';
+        clearTimeout(t);
+        t = setTimeout(function () {
+          status.textContent = 'Se guardan automáticamente en este navegador.';
+        }, 1200);
+      }
+    } catch (e) {
+      if (status) status.textContent = 'No se pudo guardar (localStorage no disponible).';
+    }
+  });
+
+  // Sincroniza si se editan las notas en otra pestaña (p. ej. el índice).
+  window.addEventListener('storage', function (e) {
+    if (e.key === KEY) { box.value = e.newValue || ''; }
+  });
+
+  // Vuelca el texto a un div imprimible antes de imprimir.
+  window.addEventListener('beforeprint', function () {
+    if (printDiv) printDiv.textContent = box.value;
+  });
+})();
+</script>
+</body>
+</html>

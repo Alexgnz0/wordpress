@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<!--
+  Manual de lección — WordPress guided course.
+  Lección 10 · Dynamic blocks con render PHP.
+  Archivo autocontenido: CSS embebido inline (templates/notes.css verbatim).
+-->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dynamic blocks con render PHP — WordPress de 0 a experto</title>
+<style>
+/*
+ * notes.css — Identidad visual WordPress para los manuales de lección.
+ * Se EMBEBE INLINE en cada NN-*/notes/leccion-NN-*.html (archivo autocontenido).
+ * Paleta: WordPress blue. Tipografía: system-ui. Print-friendly A4.
+ */
+
+:root {
+    --wp-blue: #21759b;
+    --wp-blue-strong: #0073aa;
+    --wp-blue-dark: #135e7c;
+    --ink: #1e1e1e;
+    --ink-soft: #3c434a;
+    --muted: #646970;
+    --line: #dcdcde;
+    --bg: #f0f0f1;
+    --card: #ffffff;
+    --code-bg: #1e1e1e;
+    --code-ink: #e6e6e6;
+    --analogy-bg: #eef6fa;
+    --analogy-border: #21759b;
+    --warn-bg: #fcf3e6;
+    --warn-border: #d98500;
+    --warn-ink: #8a5300;
+    --ok-bg: #edf7ed;
+    --ok-border: #46883b;
+    --radius: 6px;
+    --maxw: 880px;
+}
+
+* { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, Roboto,
+        "Helvetica Neue", Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.65;
+}
+
+.wrap {
+    max-width: var(--maxw);
+    margin: 0 auto;
+    padding: 0 24px 80px;
+}
+
+/* ---------- Header / Footer with WordPress "W" logo ---------- */
+
+.site-head {
+    background: linear-gradient(180deg, var(--wp-blue-strong), var(--wp-blue-dark));
+    color: #fff;
+    border-bottom: 4px solid var(--wp-blue-dark);
+}
+
+.site-head .wrap {
+    padding-top: 28px;
+    padding-bottom: 28px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+.wmark {
+    flex: 0 0 auto;
+    width: 56px;
+    height: 56px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 50%;
+}
+
+.wmark svg { width: 38px; height: 38px; display: block; }
+
+.head-meta { display: flex; flex-direction: column; gap: 4px; }
+
+.kicker {
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-size: 12px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.85);
+}
+
+.site-head h1 { margin: 0; font-size: 26px; line-height: 1.2; font-weight: 700; }
+
+.pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+
+.pill {
+    font-size: 12px;
+    background: rgba(255, 255, 255, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    color: #fff;
+    padding: 2px 10px;
+    border-radius: 999px;
+}
+
+.site-foot {
+    border-top: 1px solid var(--line);
+    background: #fff;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.site-foot .wrap {
+    padding: 18px 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    justify-content: center;
+}
+
+.site-foot .wmark {
+    width: 30px; height: 30px;
+    background: #f0f0f1;
+    border-color: var(--line);
+}
+
+.site-foot .wmark svg { width: 20px; height: 20px; }
+
+/* ---------- Content ---------- */
+
+main { background: transparent; }
+
+section.card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 22px 26px;
+    margin: 22px 0;
+    box-shadow: 0 1px 0 rgba(0, 0, 0, 0.02);
+}
+
+h2 {
+    font-size: 21px;
+    margin: 0 0 12px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--line);
+    color: var(--ink);
+}
+
+h2 .num {
+    color: var(--wp-blue);
+    font-variant-numeric: tabular-nums;
+    margin-right: 8px;
+}
+
+h3 { font-size: 17px; margin: 20px 0 8px; color: var(--ink-soft); }
+
+p { margin: 10px 0; }
+
+a { color: var(--wp-blue-strong); }
+
+ul, ol { margin: 10px 0; padding-left: 22px; }
+li { margin: 4px 0; }
+
+.lead { font-size: 17px; color: var(--ink-soft); }
+
+.objectives { list-style: none; padding-left: 0; }
+.objectives li { padding-left: 26px; position: relative; }
+.objectives li::before {
+    content: "";
+    position: absolute;
+    left: 4px; top: 9px;
+    width: 9px; height: 9px;
+    border-radius: 2px;
+    background: var(--wp-blue);
+}
+
+/* ---------- Callouts ---------- */
+
+.callout {
+    border-left: 4px solid var(--line);
+    border-radius: 0 var(--radius) var(--radius) 0;
+    padding: 14px 18px;
+    margin: 16px 0;
+    background: #fafafa;
+}
+
+.callout .label {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 6px;
+}
+
+.callout.analogy { background: var(--analogy-bg); border-left-color: var(--analogy-border); }
+.callout.analogy .label { color: var(--wp-blue-dark); }
+
+.callout.warn { background: var(--warn-bg); border-left-color: var(--warn-border); }
+.callout.warn .label { color: var(--warn-ink); }
+
+.callout.ok { background: var(--ok-bg); border-left-color: var(--ok-border); }
+.callout.ok .label { color: var(--ok-border); }
+
+/* ---------- Code ---------- */
+
+pre {
+    background: var(--code-bg);
+    color: var(--code-ink);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    overflow-x: auto;
+    font-size: 13.5px;
+    line-height: 1.55;
+    margin: 14px 0;
+    border: 1px solid #000;
+}
+
+pre code {
+    font-family: "SF Mono", "JetBrains Mono", "Fira Code", Menlo, Consolas, monospace;
+    background: none;
+    padding: 0;
+    color: inherit;
+    white-space: pre;
+}
+
+code {
+    font-family: "SF Mono", "JetBrains Mono", "Fira Code", Menlo, Consolas, monospace;
+    background: #eef1f3;
+    color: #0a4b66;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-size: 0.9em;
+}
+
+.code-label {
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin: 14px 0 -8px;
+}
+
+/* ---------- Tables ---------- */
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0;
+    font-size: 14.5px;
+}
+th, td { text-align: left; padding: 8px 12px; border: 1px solid var(--line); vertical-align: top; }
+th { background: #f6f7f7; font-weight: 600; }
+
+/* ---------- Glossary ---------- */
+
+.glossary dl { margin: 0; }
+.glossary dt { font-weight: 700; color: var(--wp-blue-dark); margin-top: 12px; }
+.glossary dd { margin: 2px 0 0; padding-left: 0; color: var(--ink-soft); }
+
+/* ---------- Exercises / challenge ---------- */
+
+.exercise {
+    border: 1px dashed var(--wp-blue);
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    margin: 14px 0;
+    background: #f7fbfd;
+}
+.exercise .label { color: var(--wp-blue-dark); font-weight: 700; }
+
+.challenge {
+    border: 1px solid var(--wp-blue-strong);
+    border-left-width: 5px;
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    margin: 16px 0;
+    background: #eef6fa;
+}
+.challenge .label { color: var(--wp-blue-dark); font-weight: 700; }
+
+/* ---------- Notes ---------- */
+
+.notes textarea {
+    width: 100%;
+    min-height: 180px;
+    resize: vertical;
+    font: inherit;
+    font-size: 14.5px;
+    line-height: 1.55;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: #fffef7;
+    color: var(--ink);
+}
+.notes textarea:focus { outline: 2px solid var(--wp-blue); border-color: var(--wp-blue); }
+.notes-status { font-size: 12px; color: var(--muted); margin-top: 6px; }
+.notes-print { display: none; }
+
+.toolbar { display: flex; gap: 10px; flex-wrap: wrap; margin: 8px 0 0; }
+.btn {
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+    border: 1px solid var(--wp-blue-strong);
+    background: var(--wp-blue-strong);
+    color: #fff;
+    padding: 7px 14px;
+    border-radius: 4px;
+}
+.btn.secondary { background: #fff; color: var(--wp-blue-strong); }
+.btn:hover { background: var(--wp-blue-dark); border-color: var(--wp-blue-dark); color: #fff; }
+
+.crumbs { font-size: 13px; margin: 18px 0 0; }
+.crumbs a { color: var(--wp-blue-strong); text-decoration: none; }
+.crumbs a:hover { text-decoration: underline; }
+
+/* ---------- Print ---------- */
+
+@media print {
+    @page { size: A4; margin: 16mm 14mm; }
+    body { background: #fff; font-size: 11.5pt; line-height: 1.5; }
+    .wrap { max-width: none; padding: 0; }
+    .site-head { background: #fff !important; color: #000; border-bottom: 2px solid var(--wp-blue); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .site-head .kicker, .site-head h1, .site-head .pill { color: #000; }
+    .wmark { background: #fff; border-color: var(--wp-blue); }
+    .wmark svg { filter: none; }
+    .pill { border-color: #999; }
+    section.card { box-shadow: none; border: 1px solid #bbb; break-inside: avoid; page-break-inside: avoid; }
+    h2 { break-after: avoid; page-break-after: avoid; }
+    pre { white-space: pre-wrap; word-wrap: break-word; border-color: #999; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .callout, .exercise, .challenge { break-inside: avoid; page-break-inside: avoid; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .toolbar, .notes-status { display: none !important; }
+    .notes textarea { display: none; }
+    .notes-print { display: block; border: 1px solid #999; border-radius: 6px; padding: 10px 12px; min-height: 40px; white-space: pre-wrap; }
+    .notes-lines { display: block; margin-top: 8px; }
+    .notes-lines span { display: block; border-bottom: 1px solid #bbb; height: 26px; }
+    a { color: #000; text-decoration: none; }
+    .page-break { break-before: page; page-break-before: always; }
+}
+</style>
+</head>
+<body>
+
+<header class="site-head">
+  <div class="wrap">
+    <span class="wmark" aria-hidden="true">
+      <svg viewBox="0 0 100 100" role="img" aria-label="WordPress">
+        <circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" stroke-width="6"/>
+        <path d="M26 36 L40 70 L50 44 L60 70 L74 36" fill="none" stroke="currentColor"
+              stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      </svg>
+    </span>
+    <div class="head-meta">
+      <span class="kicker">Fase 4 · Gutenberg / Block editor · Lección 10</span>
+      <h1>Dynamic blocks con render PHP</h1>
+      <div class="pill-row">
+        <span class="pill">Proyecto: 10-dynamic-block-render-php</span>
+        <span class="pill">Duración: ~70 min</span>
+        <span class="pill">Fase 4</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <p class="crumbs"><a href="../../index.html">&larr; Índice del curso</a></p>
+  <main>
+
+    <section class="card">
+      <h2><span class="num">10</span>Objetivos</h2>
+      <p class="lead">Construir un <em>dynamic block</em> cuyo HTML se genera en PHP en cada request, no se guarda en <code>post_content</code>.</p>
+      <ul class="objectives">
+        <li>Distinguir <em>static</em> vs <em>dynamic</em>: cuándo <code>save</code> devuelve <code>null</code> y el render es server-side.</li>
+        <li>Conectar el render PHP vía <code>"render": "file:./render.php"</code> en <code>block.json</code> (o <code>render_callback</code>).</li>
+        <li>Usar <code>ServerSideRender</code> + <code>InspectorControls</code> en el editor para previsualizar la salida real del servidor.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Modelo mental</h2>
+      <p>En un <strong>static block</strong> (lección 09) <code>save</code> devuelve HTML que se serializa en <code>post_content</code>: el contenido queda congelado en la base de datos. En un <strong>dynamic block</strong>, <code>save</code> devuelve <code>null</code> (o solo <code>InnerBlocks.Content</code>) y el markup lo produce PHP <strong>en cada request</strong>, leyendo datos frescos. En <code>post_content</code> solo queda el comentario del bloque con sus atributos; el HTML final no se guarda.</p>
+
+      <div class="callout analogy">
+        <span class="label">Analogía PHP / Laravel / Magento</span>
+        <p>Un dynamic block es como un bloque de layout de Magento con su <code>.phtml</code>: el template se evalúa en servidor en cada petición y consulta el modelo. El <code>block.json</code> con <code>render</code> equivale a registrar el bloque y apuntar a su plantilla; <code>WP_Query</code> es tu <code>CollectionFactory</code>. El static block, en cambio, sería un <em>full page cache</em> guardado: rápido pero estático. Usa dynamic cuando los datos cambian (últimos posts, datos del usuario, conteos) y no quieres reescribir el post cada vez.</p>
+      </div>
+
+      <h3>block.json del dynamic block</h3>
+      <p>La diferencia clave: aparece <code>render</code> apuntando a un archivo PHP. WordPress lo invoca en el frontend y, gracias a <code>ServerSideRender</code>, también en el editor.</p>
+
+      <p class="code-label">JSON · src/block.json</p>
+<pre><code>{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "lesson-10/latest-books",
+  "version": "1.0.0",
+  "title": "Latest Books",
+  "category": "widgets",
+  "icon": "book",
+  "description": "Server-rendered list of the latest book posts.",
+  "textdomain": "lesson-10",
+  "attributes": {
+    "numberOfBooks": { "type": "number", "default": 3 },
+    "showDate": { "type": "boolean", "default": true }
+  },
+  "supports": { "html": false, "align": [ "wide", "full" ] },
+  "editorScript": "file:./index.js",
+  "render": "file:./render.php"
+}</code></pre>
+
+      <h3>edit.js con ServerSideRender</h3>
+      <p><code>ServerSideRender</code> (de <code>@wordpress/server-side-render</code>) llama al endpoint REST que ejecuta tu <code>render.php</code> y pinta el HTML real en el editor. Así el editor muestra exactamente lo que verá el visitante. <code>save</code> no existe como componente: devuelve <code>null</code>.</p>
+
+      <p class="code-label">JS · src/edit.js</p>
+<pre><code>import { __ } from '@wordpress/i18n';
+import { useBlockProps, InspectorControls } from '@wordpress/block-editor';
+import { PanelBody, RangeControl, ToggleControl } from '@wordpress/components';
+import ServerSideRender from '@wordpress/server-side-render';
+
+export default function Edit( { attributes, setAttributes } ) {
+	const { numberOfBooks, showDate } = attributes;
+	const blockProps = useBlockProps();
+
+	return (
+		&lt;div { ...blockProps }&gt;
+			&lt;InspectorControls&gt;
+				&lt;PanelBody title={ __( 'Settings', 'lesson-10' ) }&gt;
+					&lt;RangeControl
+						label={ __( 'Number of books', 'lesson-10' ) }
+						value={ numberOfBooks }
+						min={ 1 }
+						max={ 10 }
+						onChange={ ( value ) =&gt;
+							setAttributes( { numberOfBooks: value } )
+						}
+					/&gt;
+					&lt;ToggleControl
+						label={ __( 'Show date', 'lesson-10' ) }
+						checked={ showDate }
+						onChange={ ( value ) =&gt;
+							setAttributes( { showDate: value } )
+						}
+					/&gt;
+				&lt;/PanelBody&gt;
+			&lt;/InspectorControls&gt;
+
+			&lt;ServerSideRender
+				block="lesson-10/latest-books"
+				attributes={ attributes }
+			/&gt;
+		&lt;/div&gt;
+	);
+}</code></pre>
+
+      <h3>render.php (server-side, escapando salida)</h3>
+      <p>WordPress invoca <code>render.php</code> con <code>$attributes</code>, <code>$content</code> y <code>$block</code> en scope. Aquí corres una <code>WP_Query</code> y escapas <strong>toda</strong> la salida (<code>esc_html</code>, <code>esc_url</code>, <code>esc_attr</code>). Usa <code>get_block_wrapper_attributes()</code> para que el wrapper reciba las clases de alineación y supports.</p>
+
+      <p class="code-label">PHP · src/render.php</p>
+<pre><code>&lt;?php
+/**
+ * @var array    $attributes Block attributes.
+ * @var string   $content    Inner block content.
+ * @var WP_Block $block      Block instance.
+ */
+
+$number   = isset( $attributes['numberOfBooks'] ) ? (int) $attributes['numberOfBooks'] : 3;
+$show_date = ! empty( $attributes['showDate'] );
+
+$query = new WP_Query(
+	array(
+		'post_type'           =&gt; 'book',
+		'posts_per_page'      =&gt; $number,
+		'post_status'         =&gt; 'publish',
+		'ignore_sticky_posts' =&gt; true,
+		'no_found_rows'       =&gt; true,
+	)
+);
+
+if ( ! $query-&gt;have_posts() ) {
+	return;
+}
+?&gt;
+&lt;ul &lt;?php echo wp_kses_post( get_block_wrapper_attributes() ); ?&gt;&gt;
+	&lt;?php while ( $query-&gt;have_posts() ) : $query-&gt;the_post(); ?&gt;
+		&lt;li&gt;
+			&lt;a href="&lt;?php echo esc_url( get_permalink() ); ?&gt;"&gt;
+				&lt;?php echo esc_html( get_the_title() ); ?&gt;
+			&lt;/a&gt;
+			&lt;?php if ( $show_date ) : ?&gt;
+				&lt;time datetime="&lt;?php echo esc_attr( get_the_date( 'c' ) ); ?&gt;"&gt;
+					&lt;?php echo esc_html( get_the_date() ); ?&gt;
+				&lt;/time&gt;
+			&lt;?php endif; ?&gt;
+		&lt;/li&gt;
+	&lt;?php endwhile; ?&gt;
+&lt;/ul&gt;
+&lt;?php
+wp_reset_postdata();</code></pre>
+    </section>
+
+    <section class="card">
+      <h2>Práctica guiada</h2>
+      <ol>
+        <li>El bloque asume un CPT <code>book</code>. El plugin de esta lección lo registra para que tengas datos; crea algunas entradas <em>Book</em>.</li>
+        <li><code>npm install</code> + <code>npm run build</code> dentro de la carpeta.</li>
+        <li>Symlink y activación: <code>ln -s "$(pwd)/10-dynamic-block-render-php" wp-content/plugins/lesson-10</code> y <code>ddev wp plugin activate lesson-10</code>.</li>
+        <li>Inserta el bloque <em>Latest Books</em>, ajusta el número y el toggle de fecha, y observa cómo <code>ServerSideRender</code> repinta.</li>
+      </ol>
+
+      <div class="callout warn">
+        <span class="label">Error común</span>
+        <p><strong>Síntoma:</strong> en el editor el bloque muestra "Error loading block: Invalid parameter(s): attributes" o queda en blanco.<br>
+           <strong>Causa raíz:</strong> <code>ServerSideRender</code> llama a un endpoint REST que valida los atributos contra el <code>block.json</code>. Si un atributo no está declarado (o el tipo no coincide, p. ej. envías string donde se espera number), la validación REST falla. También ocurre si el <code>name</code> del bloque en el JS no es idéntico al registrado.<br>
+           <strong>Arreglo:</strong> declara <strong>todos</strong> los atributos en <code>block.json</code> con su <code>type</code> correcto y asegúrate de que el <code>block="..."</code> del componente coincide exactamente con <code>name</code>. Tras cambiar el JSON, recompila (<code>npm run build</code>).</p>
+      </div>
+
+      <div class="callout ok">
+        <span class="label">Verifícalo</span>
+        <p>En el frontend, mira el HTML del post: el <code>&lt;ul&gt;</code> aparece pero NO está en <code>post_content</code>. Confírmalo con <code>ddev wp post get &lt;ID&gt; --field=content</code>: verás solo <code>&lt;!-- wp:lesson-10/latest-books {"numberOfBooks":5} /--&gt;</code> (comentario autocontenido, sin HTML), prueba de que el render es server-side.</p>
+      </div>
+    </section>
+
+    <section class="card glossary">
+      <h2>Mini-glosario</h2>
+      <dl>
+        <dt>dynamic block</dt><dd>Bloque cuyo HTML se genera en servidor en cada request. <code>save</code> devuelve <code>null</code>; el render vive en PHP.</dd>
+        <dt>render (block.json)</dt><dd>Campo que apunta a un archivo PHP (<code>file:./render.php</code>) ejecutado por WordPress al pintar el bloque.</dd>
+        <dt>render_callback</dt><dd>Alternativa programática: una función PHP pasada a <code>register_block_type()</code> que devuelve el markup. Equivale a <code>render</code>.</dd>
+        <dt>ServerSideRender</dt><dd>Componente de <code>@wordpress/server-side-render</code> que pinta en el editor la salida real del render PHP vía REST.</dd>
+        <dt>get_block_wrapper_attributes()</dt><dd>Genera las clases/estilos del wrapper (align, supports) para inyectarlos en el elemento raíz del render.</dd>
+      </dl>
+    </section>
+
+    <section class="card">
+      <h2>Ejercicios</h2>
+      <div class="exercise">
+        <span class="label">Ejercicio 1</span>
+        <p>Añade un atributo <code>orderBy</code> (string, default <code>"date"</code>) y un <code>SelectControl</code> (date / title) en <code>edit.js</code>. Úsalo en la <code>WP_Query</code> de <code>render.php</code> y comprueba que el orden cambia en vivo gracias a <code>ServerSideRender</code>.</p>
+      </div>
+      <div class="exercise">
+        <span class="label">Ejercicio 2</span>
+        <p>Cuando no haya libros, en vez de <code>return</code> vacío, renderiza un <code>&lt;p&gt;</code> con un mensaje "No books found yet." correctamente traducible (<code>esc_html__</code>).</p>
+      </div>
+      <div class="challenge">
+        <span class="label">Reto</span>
+        <p>Cachea el resultado de la <code>WP_Query</code> en un <em>transient</em> con TTL corto (p. ej. 5 min) e invalídalo con <code>save_post_book</code>. Razona qué ganas y qué pierdes frente al render sin cache (datos frescos vs. coste por request).</p>
+      </div>
+    </section>
+
+    <section class="card notes">
+      <h2>Mis notas</h2>
+      <p class="notes-status" id="notesStatus">Se guardan automáticamente en este navegador.</p>
+      <textarea id="noteBox" data-note-id="10" placeholder="Tus notas de esta lección..."></textarea>
+      <div class="toolbar">
+        <button class="btn secondary" type="button" onclick="window.print()">Imprimir / PDF</button>
+      </div>
+      <div class="notes-print" id="notesPrint"></div>
+      <div class="notes-lines" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span><span></span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Recap y qué sigue</h2>
+      <p><strong>Recap:</strong> un dynamic block guarda solo sus atributos; el HTML lo genera PHP en cada request vía <code>render</code> (o <code>render_callback</code>). En el editor usas <code>ServerSideRender</code> para ver la salida real. Siempre escapa la salida en <code>render.php</code> (<code>esc_html</code>, <code>esc_url</code>, <code>esc_attr</code>) y declara todos los atributos en <code>block.json</code>.</p>
+      <p><strong>Qué sigue:</strong> en la lección 11 saltamos al theming moderno: <code>theme.json</code> como capa de design tokens y los <em>block themes</em> / FSE, donde las plantillas son HTML con block markup en vez de PHP.</p>
+    </section>
+
+  </main>
+</div>
+
+<footer class="site-foot">
+  <span class="wmark" aria-hidden="true">
+    <svg viewBox="0 0 100 100" role="img" aria-label="WordPress">
+      <circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" stroke-width="6"/>
+      <path d="M26 36 L40 70 L50 44 L60 70 L74 36" fill="none" stroke="currentColor"
+            stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    </svg>
+  </span>
+  <span>WordPress de 0 a experto · Lección 10 — Dynamic blocks con render PHP</span>
+</footer>
+
+<script>
+(function () {
+  var box = document.getElementById('noteBox');
+  if (!box) return;
+  var N = box.getAttribute('data-note-id');
+  var KEY = 'wpCourse:note:' + N;
+  var status = document.getElementById('notesStatus');
+  var printDiv = document.getElementById('notesPrint');
+
+  try { box.value = localStorage.getItem(KEY) || ''; } catch (e) {}
+
+  var t;
+  box.addEventListener('input', function () {
+    try {
+      localStorage.setItem(KEY, box.value);
+      if (status) {
+        status.textContent = 'Guardado.';
+        clearTimeout(t);
+        t = setTimeout(function () {
+          status.textContent = 'Se guardan automáticamente en este navegador.';
+        }, 1200);
+      }
+    } catch (e) {
+      if (status) status.textContent = 'No se pudo guardar (localStorage no disponible).';
+    }
+  });
+
+  window.addEventListener('storage', function (e) {
+    if (e.key === KEY) { box.value = e.newValue || ''; }
+  });
+
+  window.addEventListener('beforeprint', function () {
+    if (printDiv) printDiv.textContent = box.value;
+  });
+})();
+</script>
+</body>
+</html>

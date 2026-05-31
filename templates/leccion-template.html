@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<!--
+  PLANTILLA de manual de lección — WordPress guided course.
+  Copia este archivo a NN-nombre/notes/leccion-NN-titulo.html y sustituye TODOS los {{...}}.
+  Reglas:
+    - CSS embebido INLINE (este <style> es el de templates/notes.css). Mantenlo.
+    - Sin emojis decorativos. Código con entidades HTML escapadas (&lt; &gt; &amp;).
+    - data-note-id del <textarea> = número de lección N -> clave localStorage "wpCourse:note:N".
+-->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITULO}} — WordPress de 0 a experto</title>
+<style>
+/* >>> Pega aquí el contenido íntegro de templates/notes.css <<< */
+</style>
+</head>
+<body>
+
+<header class="site-head">
+  <div class="wrap">
+    <span class="wmark" aria-hidden="true">
+      <svg viewBox="0 0 100 100" role="img" aria-label="WordPress">
+        <circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" stroke-width="6"/>
+        <path d="M26 36 L40 70 L50 44 L60 70 L74 36" fill="none" stroke="currentColor"
+              stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      </svg>
+    </span>
+    <div class="head-meta">
+      <span class="kicker">{{FASE}} · Lección {{NN}}</span>
+      <h1>{{TITULO}}</h1>
+      <div class="pill-row">
+        <span class="pill">Proyecto: {{CARPETA}}</span>
+        <span class="pill">Duración: {{DURACION}}</span>
+        <span class="pill">{{NIVEL}}</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <p class="crumbs"><a href="../../index.html">&larr; Índice del curso</a></p>
+  <main>
+
+    <section class="card">
+      <h2><span class="num">{{NN}}</span>Objetivos</h2>
+      <p class="lead">{{INTRO_1_LINEA}}</p>
+      <ul class="objectives">
+        <li>{{OBJETIVO_1}}</li>
+        <li>{{OBJETIVO_2}}</li>
+        <li>{{OBJETIVO_3}}</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Modelo mental</h2>
+      <p>{{EXPLICACION_PORQUE}}</p>
+
+      <div class="callout analogy">
+        <span class="label">Analogía PHP / Laravel / Magento</span>
+        <p>{{ANALOGIA}}</p>
+      </div>
+
+      <h3>{{SUBTITULO_CONCEPTO}}</h3>
+      <p>{{DESARROLLO}}</p>
+
+      <p class="code-label">{{LENGUAJE/archivo}}</p>
+<pre><code>{{CODIGO_ESCAPADO}}</code></pre>
+    </section>
+
+    <section class="card">
+      <h2>Práctica guiada</h2>
+      <p>{{PASOS}}</p>
+
+      <div class="callout warn">
+        <span class="label">Error común</span>
+        <p><strong>Síntoma:</strong> {{SINTOMA}}<br>
+           <strong>Causa raíz:</strong> {{CAUSA_RAIZ}}<br>
+           <strong>Arreglo:</strong> {{ARREGLO}}</p>
+      </div>
+
+      <div class="callout ok">
+        <span class="label">Verifícalo</span>
+        <p>{{COMO_VERIFICAR_EN_WP_LOCAL}}</p>
+      </div>
+    </section>
+
+    <section class="card glossary">
+      <h2>Mini-glosario</h2>
+      <dl>
+        <dt>{{TERMINO_1}}</dt><dd>{{DEF_1}}</dd>
+        <dt>{{TERMINO_2}}</dt><dd>{{DEF_2}}</dd>
+      </dl>
+    </section>
+
+    <section class="card">
+      <h2>Ejercicios</h2>
+      <div class="exercise">
+        <span class="label">Ejercicio 1</span>
+        <p>{{EJERCICIO_1}}</p>
+      </div>
+      <div class="exercise">
+        <span class="label">Ejercicio 2</span>
+        <p>{{EJERCICIO_2}}</p>
+      </div>
+      <div class="challenge">
+        <span class="label">Reto</span>
+        <p>{{RETO}}</p>
+      </div>
+    </section>
+
+    <section class="card notes">
+      <h2>Mis notas</h2>
+      <p class="notes-status" id="notesStatus">Se guardan automáticamente en este navegador.</p>
+      <textarea id="noteBox" data-note-id="{{N}}" placeholder="Tus notas de esta lección…"></textarea>
+      <div class="toolbar">
+        <button class="btn secondary" type="button" onclick="window.print()">Imprimir / PDF</button>
+      </div>
+      <div class="notes-print" id="notesPrint"></div>
+      <div class="notes-lines" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span><span></span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Recap y qué sigue</h2>
+      <p>{{RECAP}}</p>
+      <p><strong>Qué sigue:</strong> {{QUE_SIGUE}}</p>
+    </section>
+
+  </main>
+</div>
+
+<footer class="site-foot">
+  <span class="wmark" aria-hidden="true">
+    <svg viewBox="0 0 100 100" role="img" aria-label="WordPress">
+      <circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" stroke-width="6"/>
+      <path d="M26 36 L40 70 L50 44 L60 70 L74 36" fill="none" stroke="currentColor"
+            stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    </svg>
+  </span>
+  <span>WordPress de 0 a experto · Lección {{NN}} — {{TITULO}}</span>
+</footer>
+
+<script>
+(function () {
+  var box = document.getElementById('noteBox');
+  if (!box) return;
+  var N = box.getAttribute('data-note-id');
+  var KEY = 'wpCourse:note:' + N;
+  var status = document.getElementById('notesStatus');
+  var printDiv = document.getElementById('notesPrint');
+
+  try { box.value = localStorage.getItem(KEY) || ''; } catch (e) {}
+
+  var t;
+  box.addEventListener('input', function () {
+    try {
+      localStorage.setItem(KEY, box.value);
+      if (status) {
+        status.textContent = 'Guardado.';
+        clearTimeout(t);
+        t = setTimeout(function () {
+          status.textContent = 'Se guardan automáticamente en este navegador.';
+        }, 1200);
+      }
+    } catch (e) {
+      if (status) status.textContent = 'No se pudo guardar (localStorage no disponible).';
+    }
+  });
+
+  // Sincroniza si se editan las notas en otra pestaña (p. ej. el índice).
+  window.addEventListener('storage', function (e) {
+    if (e.key === KEY) { box.value = e.newValue || ''; }
+  });
+
+  // Vuelca el texto a un div imprimible antes de imprimir.
+  window.addEventListener('beforeprint', function () {
+    if (printDiv) printDiv.textContent = box.value;
+  });
+})();
+</script>
+</body>
+</html>

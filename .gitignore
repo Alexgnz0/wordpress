@@ -1,0 +1,32 @@
+# ─────────────────────────────────────────────────────────────────────────
+# This repo holds ONLY the WordPress learning course (lessons + manuals).
+# WordPress core, the DDEV environment and local tooling are intentionally
+# NOT versioned — clone WordPress separately and wire the lessons in.
+# ─────────────────────────────────────────────────────────────────────────
+
+# WordPress core (installed at the project root locally)
+/wp-admin/
+/wp-includes/
+/wp-content/
+/wp-*.php
+/index.php
+/xmlrpc.php
+/readme.html
+/license.txt
+
+# Local dev environment / editor / agent config
+/.ddev/
+/.claude/
+/.idea/
+/.vscode/
+
+# Dependencies & build artifacts
+/vendor/
+**/node_modules/
+**/build/
+**/vendor/
+
+# OS / misc
+.DS_Store
+Thumbs.db
+*.log

@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<!--
+  Manual de lección 17 — Composer-based WP, deploy y headless.
+  Archivo autocontenido: notes.css embebido INLINE. Imprimible con Ctrl+P.
+-->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Composer-based WP, deploy y headless — WordPress de 0 a experto</title>
+<style>
+/*
+ * notes.css — Identidad visual WordPress para los manuales de lección.
+ * Se EMBEBE INLINE en cada NN-*/notes/leccion-NN-*.html (archivo autocontenido).
+ * Paleta: WordPress blue. Tipografía: system-ui. Print-friendly A4.
+ */
+
+:root {
+    --wp-blue: #21759b;
+    --wp-blue-strong: #0073aa;
+    --wp-blue-dark: #135e7c;
+    --ink: #1e1e1e;
+    --ink-soft: #3c434a;
+    --muted: #646970;
+    --line: #dcdcde;
+    --bg: #f0f0f1;
+    --card: #ffffff;
+    --code-bg: #1e1e1e;
+    --code-ink: #e6e6e6;
+    --analogy-bg: #eef6fa;
+    --analogy-border: #21759b;
+    --warn-bg: #fcf3e6;
+    --warn-border: #d98500;
+    --warn-ink: #8a5300;
+    --ok-bg: #edf7ed;
+    --ok-border: #46883b;
+    --radius: 6px;
+    --maxw: 880px;
+}
+
+* { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, Roboto,
+        "Helvetica Neue", Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.65;
+}
+
+.wrap {
+    max-width: var(--maxw);
+    margin: 0 auto;
+    padding: 0 24px 80px;
+}
+
+/* ---------- Header / Footer with WordPress "W" logo ---------- */
+
+.site-head {
+    background: linear-gradient(180deg, var(--wp-blue-strong), var(--wp-blue-dark));
+    color: #fff;
+    border-bottom: 4px solid var(--wp-blue-dark);
+}
+
+.site-head .wrap {
+    padding-top: 28px;
+    padding-bottom: 28px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+.wmark {
+    flex: 0 0 auto;
+    width: 56px;
+    height: 56px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 50%;
+}
+
+.wmark svg { width: 38px; height: 38px; display: block; }
+
+.head-meta { display: flex; flex-direction: column; gap: 4px; }
+
+.kicker {
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-size: 12px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.85);
+}
+
+.site-head h1 { margin: 0; font-size: 26px; line-height: 1.2; font-weight: 700; }
+
+.pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+
+.pill {
+    font-size: 12px;
+    background: rgba(255, 255, 255, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    color: #fff;
+    padding: 2px 10px;
+    border-radius: 999px;
+}
+
+.site-foot {
+    border-top: 1px solid var(--line);
+    background: #fff;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.site-foot .wrap {
+    padding: 18px 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    justify-content: center;
+}
+
+.site-foot .wmark {
+    width: 30px; height: 30px;
+    background: #f0f0f1;
+    border-color: var(--line);
+}
+
+.site-foot .wmark svg { width: 20px; height: 20px; }
+
+/* ---------- Content ---------- */
+
+main { background: transparent; }
+
+section.card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 22px 26px;
+    margin: 22px 0;
+    box-shadow: 0 1px 0 rgba(0, 0, 0, 0.02);
+}
+
+h2 {
+    font-size: 21px;
+    margin: 0 0 12px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--line);
+    color: var(--ink);
+}
+
+h2 .num {
+    color: var(--wp-blue);
+    font-variant-numeric: tabular-nums;
+    margin-right: 8px;
+}
+
+h3 { font-size: 17px; margin: 20px 0 8px; color: var(--ink-soft); }
+
+p { margin: 10px 0; }
+
+a { color: var(--wp-blue-strong); }
+
+ul, ol { margin: 10px 0; padding-left: 22px; }
+li { margin: 4px 0; }
+
+.lead { font-size: 17px; color: var(--ink-soft); }
+
+.objectives { list-style: none; padding-left: 0; }
+.objectives li { padding-left: 26px; position: relative; }
+.objectives li::before {
+    content: "";
+    position: absolute;
+    left: 4px; top: 9px;
+    width: 9px; height: 9px;
+    border-radius: 2px;
+    background: var(--wp-blue);
+}
+
+/* ---------- Callouts ---------- */
+
+.callout {
+    border-left: 4px solid var(--line);
+    border-radius: 0 var(--radius) var(--radius) 0;
+    padding: 14px 18px;
+    margin: 16px 0;
+    background: #fafafa;
+}
+
+.callout .label {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 6px;
+}
+
+.callout.analogy { background: var(--analogy-bg); border-left-color: var(--analogy-border); }
+.callout.analogy .label { color: var(--wp-blue-dark); }
+
+.callout.warn { background: var(--warn-bg); border-left-color: var(--warn-border); }
+.callout.warn .label { color: var(--warn-ink); }
+
+.callout.ok { background: var(--ok-bg); border-left-color: var(--ok-border); }
+.callout.ok .label { color: var(--ok-border); }
+
+/* ---------- Code ---------- */
+
+pre {
+    background: var(--code-bg);
+    color: var(--code-ink);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    overflow-x: auto;
+    font-size: 13.5px;
+    line-height: 1.55;
+    margin: 14px 0;
+    border: 1px solid #000;
+}
+
+pre code {
+    font-family: "SF Mono", "JetBrains Mono", "Fira Code", Menlo, Consolas, monospace;
+    background: none;
+    padding: 0;
+    color: inherit;
+    white-space: pre;
+}
+
+code {
+    font-family: "SF Mono", "JetBrains Mono", "Fira Code", Menlo, Consolas, monospace;
+    background: #eef1f3;
+    color: #0a4b66;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-size: 0.9em;
+}
+
+.code-label {
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin: 14px 0 -8px;
+}
+
+/* ---------- Tables ---------- */
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0;
+    font-size: 14.5px;
+}
+th, td { text-align: left; padding: 8px 12px; border: 1px solid var(--line); vertical-align: top; }
+th { background: #f6f7f7; font-weight: 600; }
+
+/* ---------- Glossary ---------- */
+
+.glossary dl { margin: 0; }
+.glossary dt { font-weight: 700; color: var(--wp-blue-dark); margin-top: 12px; }
+.glossary dd { margin: 2px 0 0; padding-left: 0; color: var(--ink-soft); }
+
+/* ---------- Exercises / challenge ---------- */
+
+.exercise {
+    border: 1px dashed var(--wp-blue);
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    margin: 14px 0;
+    background: #f7fbfd;
+}
+.exercise .label { color: var(--wp-blue-dark); font-weight: 700; }
+
+.challenge {
+    border: 1px solid var(--wp-blue-strong);
+    border-left-width: 5px;
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    margin: 16px 0;
+    background: #eef6fa;
+}
+.challenge .label { color: var(--wp-blue-dark); font-weight: 700; }
+
+/* ---------- Notes ---------- */
+
+.notes textarea {
+    width: 100%;
+    min-height: 180px;
+    resize: vertical;
+    font: inherit;
+    font-size: 14.5px;
+    line-height: 1.55;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: #fffef7;
+    color: var(--ink);
+}
+.notes textarea:focus { outline: 2px solid var(--wp-blue); border-color: var(--wp-blue); }
+.notes-status { font-size: 12px; color: var(--muted); margin-top: 6px; }
+.notes-print { display: none; }
+
+.toolbar { display: flex; gap: 10px; flex-wrap: wrap; margin: 8px 0 0; }
+.btn {
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+    border: 1px solid var(--wp-blue-strong);
+    background: var(--wp-blue-strong);
+    color: #fff;
+    padding: 7px 14px;
+    border-radius: 4px;
+}
+.btn.secondary { background: #fff; color: var(--wp-blue-strong); }
+.btn:hover { background: var(--wp-blue-dark); border-color: var(--wp-blue-dark); color: #fff; }
+
+.crumbs { font-size: 13px; margin: 18px 0 0; }
+.crumbs a { color: var(--wp-blue-strong); text-decoration: none; }
+.crumbs a:hover { text-decoration: underline; }
+
+/* ---------- Print ---------- */
+
+@media print {
+    @page { size: A4; margin: 16mm 14mm; }
+    body { background: #fff; font-size: 11.5pt; line-height: 1.5; }
+    .wrap { max-width: none; padding: 0; }
+    .site-head { background: #fff !important; color: #000; border-bottom: 2px solid var(--wp-blue); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .site-head .kicker, .site-head h1, .site-head .pill { color: #000; }
+    .wmark { background: #fff; border-color: var(--wp-blue); }
+    .wmark svg { filter: none; }
+    .pill { border-color: #999; }
+    section.card { box-shadow: none; border: 1px solid #bbb; break-inside: avoid; page-break-inside: avoid; }
+    h2 { break-after: avoid; page-break-after: avoid; }
+    pre { white-space: pre-wrap; word-wrap: break-word; border-color: #999; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .callout, .exercise, .challenge { break-inside: avoid; page-break-inside: avoid; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .toolbar, .notes-status { display: none !important; }
+    .notes textarea { display: none; }
+    .notes-print { display: block; border: 1px solid #999; border-radius: 6px; padding: 10px 12px; min-height: 40px; white-space: pre-wrap; }
+    .notes-lines { display: block; margin-top: 8px; }
+    .notes-lines span { display: block; border-bottom: 1px solid #bbb; height: 26px; }
+    a { color: #000; text-decoration: none; }
+    .page-break { break-before: page; page-break-before: always; }
+}
+</style>
+</head>
+<body>
+
+<header class="site-head">
+  <div class="wrap">
+    <span class="wmark" aria-hidden="true">
+      <svg viewBox="0 0 100 100" role="img" aria-label="WordPress">
+        <circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" stroke-width="6"/>
+        <path d="M26 36 L40 70 L50 44 L60 70 L74 36" fill="none" stroke="currentColor"
+              stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      </svg>
+    </span>
+    <div class="head-meta">
+      <span class="kicker">Fase 7 · Performance, deploy y release · Lección 17</span>
+      <h1>Composer-based WP, deploy y headless</h1>
+      <div class="pill-row">
+        <span class="pill">Proyecto: 17-composer-deploy-headless</span>
+        <span class="pill">Duración: ~75 min</span>
+        <span class="pill">Nivel: Fase 7</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <p class="crumbs"><a href="../../index.html">&larr; Índice del curso</a></p>
+  <main>
+
+    <section class="card">
+      <h2><span class="num">17</span>Objetivos</h2>
+      <p class="lead">Tratar WordPress como un proyecto Composer de verdad (estructura tipo Bedrock), desplegarlo como un build artifact reproducible y, opcionalmente, usarlo headless como backend de contenido.</p>
+      <ul class="objectives">
+        <li>Gestionar WP con Composer: traer core + plugins desde wpackagist, separar config por entorno con <code>.env</code>, y sacar <code>wp-content</code> (como <code>app/</code>) fuera del webroot.</li>
+        <li>Diseñar un flujo de deploy: build artifact inmutable, no editar en producción, migraciones de DB, y nunca commitear <code>uploads</code>.</li>
+        <li>Entender WordPress headless: WP como backend vía REST o WPGraphQL con un frontend desacoplado (Next.js), y sus pros/cons.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Modelo mental</h2>
+      <p>Por defecto WordPress mezcla código (core, plugins, themes) y datos (uploads, base de datos) en el mismo árbol, y se "instala" descomprimiendo un zip y haciendo clic en wp-admin. Para ti eso es inaceptable: vienes de un mundo donde el código es un artefacto versionado y reproducible, las dependencias se declaran en <code>composer.json</code>, y producción es inmutable. El enfoque <strong>Composer-based</strong> (popularizado por Bedrock de Roots) reorganiza WP para que encaje con ese modelo: el core de WordPress pasa a ser una dependencia de Composer, los plugins se instalan desde <strong>wpackagist</strong> (un mirror de wp.org como repositorio Composer), la configuración se separa por entorno con un <code>.env</code>, y <code>wp-content</code> se renombra a <code>web/app</code> y se saca del webroot junto a la carpeta del core.</p>
+
+      <div class="callout analogy">
+        <span class="label">Analogía PHP / Laravel / Magento</span>
+        <p>Esto convierte WordPress en lo que ya conoces. El <code>composer.json</code> con el core de WP como dependencia ≈ el <code>composer.json</code> de Magento 2 que trae <code>magento/product-community-edition</code>, o el de Laravel que trae <code>laravel/framework</code>. <strong>wpackagist</strong> ≈ el repositorio Composer de Magento (<code>repo.magento.com</code>) desde donde bajas módulos. El <code>.env</code> por entorno ≈ el <code>.env</code> de Laravel o <code>app/etc/env.php</code> de Magento. El <strong>build artifact</strong> que despliegas sin tocar en prod ≈ el resultado de <code>composer install --no-dev</code> + <code>bin/magento setup:di:compile</code> de un pipeline de Magento. Y "no editar en prod" es la misma disciplina que en cualquier deploy serio.</p>
+      </div>
+
+      <h3>Por qué wp-content fuera del webroot</h3>
+      <p>En un layout Composer-based, el webroot apunta a <code>web/</code>, no a la raíz del proyecto. El core de WP vive en <code>web/wp/</code> (gestionado por Composer, nunca editado) y los plugins/themes/uploads del proyecto en <code>web/app/</code>. El <code>composer.json</code>, el <code>.env</code> y la carpeta <code>vendor/</code> quedan <strong>por encima</strong> del webroot, de modo que nunca son servibles por HTTP aunque el servidor esté mal configurado. Es defensa en profundidad: ningún secreto del <code>.env</code> ni archivo de Composer queda expuesto.</p>
+    </section>
+
+    <section class="card">
+      <h2>Práctica guiada</h2>
+      <p>Vamos a (1) leer un <code>composer.json</code> estilo Bedrock con wpackagist, (2) configurar el <code>.env</code> por entorno y (3) consumir el REST API desde un cliente externo, que es la base del modo headless.</p>
+
+      <h3>1. composer.json estilo Bedrock</h3>
+      <p>Fíjate en tres cosas: el repositorio <code>wpackagist</code>, el tipo de instalador <code>composer/installers</code> que coloca cada plugin en su carpeta, y el <code>wordpress-install-dir</code> que pone el core en <code>web/wp</code>.</p>
+
+      <p class="code-label">JSON · composer.json (raíz del proyecto)</p>
+<pre><code>{
+  "name": "acme/wp-site",
+  "type": "project",
+  "license": "MIT",
+  "description": "Composer-based WordPress (Bedrock-style).",
+  "repositories": [
+    {
+      "type": "composer",
+      "url": "https://wpackagist.org",
+      "only": ["wpackagist-plugin/*", "wpackagist-theme/*"]
+    }
+  ],
+  "require": {
+    "php": "&gt;=8.1",
+    "composer/installers": "^2.2",
+    "vlucas/phpdotenv": "^5.6",
+    "roots/wordpress": "^6.5",
+    "wpackagist-plugin/query-monitor": "^3.16",
+    "wpackagist-plugin/redis-cache": "^2.5",
+    "wpackagist-theme/twentytwentyfour": "^1.0"
+  },
+  "require-dev": {
+    "squizlabs/php_codesniffer": "^3.10",
+    "wp-coding-standards/wpcs": "^3.1"
+  },
+  "extra": {
+    "installer-paths": {
+      "web/app/mu-plugins/{$name}/": ["type:wordpress-muplugin"],
+      "web/app/plugins/{$name}/":    ["type:wordpress-plugin"],
+      "web/app/themes/{$name}/":     ["type:wordpress-theme"]
+    },
+    "wordpress-install-dir": "web/wp"
+  },
+  "config": {
+    "allow-plugins": {
+      "composer/installers": true,
+      "roots/wordpress-core-installer": true
+    }
+  }
+}</code></pre>
+
+      <h3>2. Configuración por entorno con .env</h3>
+      <p>Las credenciales y las URLs no se hardcodean ni se commitean: viven en un <code>.env</code> que cada entorno provee. Se commitea solo el <code>.env.example</code> como plantilla. El <code>wp-config.php</code> del proyecto lee estas variables con phpdotenv.</p>
+
+      <p class="code-label">dotenv · .env.example (plantilla; el .env real NO se commitea)</p>
+<pre><code># Entorno: development | staging | production
+WP_ENV=development
+
+# URLs (sin barra final)
+WP_HOME=https://wordpress.test
+WP_SITEURL=${WP_HOME}/wp
+
+# Base de datos
+DB_NAME=wordpress
+DB_USER=db
+DB_PASSWORD=db
+DB_HOST=db
+DB_PREFIX=wp_
+
+# Salts: genéralos en https://roots.io/salts.html (uno por instalación)
+AUTH_KEY='generate-me'
+SECURE_AUTH_KEY='generate-me'
+LOGGED_IN_KEY='generate-me'
+NONCE_KEY='generate-me'
+AUTH_SALT='generate-me'
+SECURE_AUTH_SALT='generate-me'
+LOGGED_IN_SALT='generate-me'
+NONCE_SALT='generate-me'</code></pre>
+
+      <p class="code-label">PHP · fragmento de application.php (config compartida) que separa por entorno</p>
+<pre><code>&lt;?php
+use Dotenv\Dotenv;
+
+$root_dir = dirname( __DIR__ );
+
+// Carga el .env si existe (en prod las vars pueden venir del entorno real).
+if ( file_exists( $root_dir . '/.env' ) ) {
+    $dotenv = Dotenv::createImmutable( $root_dir );
+    $dotenv->load();
+    $dotenv->required( array( 'WP_HOME', 'WP_SITEURL', 'DB_NAME', 'DB_USER' ) );
+}
+
+define( 'WP_ENV', $_ENV['WP_ENV'] ?? 'production' );
+
+// Carga config específica del entorno si existe: config/environments/development.php
+$env_config = $root_dir . '/config/environments/' . WP_ENV . '.php';
+if ( is_file( $env_config ) ) {
+    require_once $env_config;
+}
+
+define( 'WP_HOME', $_ENV['WP_HOME'] );
+define( 'WP_SITEURL', $_ENV['WP_SITEURL'] );
+
+// wp-content renombrado y movido bajo el webroot web/app.
+define( 'WP_CONTENT_DIR', $root_dir . '/web/app' );
+define( 'WP_CONTENT_URL', WP_HOME . '/app' );
+
+// No editar en producción: bloquea el editor de archivos y los updates.
+if ( 'production' === WP_ENV ) {
+    define( 'DISALLOW_FILE_EDIT', true );
+    define( 'DISALLOW_FILE_MODS', true );
+    define( 'WP_DEBUG', false );
+}</code></pre>
+
+      <h3>3. Consumir el REST API (la base de headless)</h3>
+      <p>WordPress expone su contenido en <code>/wp-json/wp/v2/...</code> sin configuración extra. Un frontend desacoplado (Next.js, por ejemplo) consume esos endpoints. Aquí, el mismo GET con <code>curl</code> y con <code>fetch</code>.</p>
+
+      <p class="code-label">bash · consumir el REST API con curl</p>
+<pre><code># Últimos 5 posts publicados, solo los campos que necesito (_fields).
+curl -s 'https://wordpress.test/wp-json/wp/v2/posts?per_page=5&amp;_fields=id,title,slug,date' \
+  | jq '.[] | {id, slug, title: .title.rendered}'
+
+# Un solo post por slug, con su featured image embebida (_embed).
+curl -s 'https://wordpress.test/wp-json/wp/v2/posts?slug=hello-world&amp;_embed' | jq '.[0].title.rendered'</code></pre>
+
+      <p class="code-label">JavaScript · consumir el REST API con fetch (frontend headless)</p>
+<pre><code>// Cliente mínimo para un frontend desacoplado (Next.js, Astro, etc.).
+const WP_API = 'https://wordpress.test/wp-json/wp/v2';
+
+/**
+ * @param {number} perPage
+ * @returns {Promise&lt;Array&lt;{id:number, slug:string, title:string}&gt;&gt;}
+ */
+export async function getLatestPosts(perPage = 5) {
+  const url = new URL(`${WP_API}/posts`);
+  url.searchParams.set('per_page', String(perPage));
+  url.searchParams.set('_fields', 'id,slug,title');
+
+  const res = await fetch(url, { headers: { Accept: 'application/json' } });
+  if (!res.ok) {
+    throw new Error(`WP REST error: ${res.status}`);
+  }
+
+  const posts = await res.json();
+  return posts.map((p) =&gt; ({ id: p.id, slug: p.slug, title: p.title.rendered }));
+}</code></pre>
+
+      <div class="callout warn">
+        <span class="label">Error común</span>
+        <p><strong>Síntoma:</strong> Tras desplegar, el sitio funciona pero todas las imágenes salen rotas y los plugins instalados por el cliente en producción "desaparecen" en el siguiente deploy.<br>
+           <strong>Causa raíz:</strong> Se está commiteando (o no) <code>web/app/uploads</code> y se gestionan plugins desde wp-admin en producción en vez de por Composer. El build artifact reemplaza <code>web/app/plugins</code> y <code>web/app/themes</code> con lo que dicta <code>composer.json</code>; cualquier cosa instalada a mano en prod se pierde. Y si <code>uploads</code> no se monta como volumen persistente (o no se sincroniza), un deploy inmutable lo borra.<br>
+           <strong>Arreglo:</strong> <code>uploads</code> nunca va en el artifact ni en git: es dato, vive en un volumen persistente o en storage externo (S3) y se ignora en <code>.gitignore</code>. Los plugins/themes se declaran en <code>composer.json</code>; en producción activa <code>DISALLOW_FILE_MODS</code> para impedir instalaciones manuales. La regla: <strong>código por deploy, datos por persistencia</strong>.</p>
+      </div>
+
+      <div class="callout ok">
+        <span class="label">Verifícalo</span>
+        <p>El REST API ya está vivo en tu WP local: ejecuta <code>ddev exec curl -s 'http://localhost/wp-json/wp/v2/posts?per_page=2&amp;_fields=id,slug' | head</code> o, desde tu máquina, <code>curl -sk 'https://wordpress.test/wp-json/wp/v2/posts?_fields=id,slug' | jq '.[].slug'</code>. Para el flujo Composer, NO conviertas tu instalación actual del curso: crea un proyecto Bedrock aparte con <code>composer create-project roots/bedrock</code> y compara su árbol (<code>web/wp</code>, <code>web/app</code>, <code>config/</code>, <code>.env</code>) con el layout clásico de este repositorio.</p>
+      </div>
+    </section>
+
+    <section class="card glossary">
+      <h2>Mini-glosario</h2>
+      <dl>
+        <dt>Bedrock</dt><dd>Boilerplate de Roots que reestructura WordPress como proyecto Composer: core como dependencia, <code>.env</code>, <code>web/app</code> y config por entorno.</dd>
+        <dt>wpackagist</dt><dd>Mirror del directorio de plugins/themes de wp.org expuesto como repositorio Composer (<code>wpackagist.org</code>), para hacer <code>require wpackagist-plugin/...</code>.</dd>
+        <dt>Build artifact</dt><dd>Resultado inmutable y reproducible de un build (<code>composer install --no-dev</code> + assets compilados) que se despliega tal cual, sin editarse en producción.</dd>
+        <dt>Drop-in (config)</dt><dd>Aquí, los archivos de configuración por entorno (<code>config/environments/*.php</code>) que se cargan según <code>WP_ENV</code>.</dd>
+        <dt>Headless WordPress</dt><dd>Usar WP solo como backend de contenido (vía REST o WPGraphQL) y servir el frontend con un framework desacoplado (Next.js, Astro). El theme deja de renderizar el sitio público.</dd>
+        <dt>WPGraphQL</dt><dd>Plugin que expone el contenido de WP como una API GraphQL (<code>/graphql</code>), alternativa al REST API para clientes headless que prefieren GraphQL.</dd>
+      </dl>
+    </section>
+
+    <section class="card">
+      <h2>Ejercicios</h2>
+      <div class="exercise">
+        <span class="label">Ejercicio 1</span>
+        <p>Crea un proyecto nuevo con <code>composer create-project roots/bedrock acme-site</code> (fuera de este repo). Añade <code>wpackagist-plugin/query-monitor</code> con <code>composer require</code> y comprueba que aterriza en <code>web/app/plugins/query-monitor</code>. Documenta en tu README qué archivos quedan por encima del webroot y por qué.</p>
+      </div>
+      <div class="exercise">
+        <span class="label">Ejercicio 2</span>
+        <p>Escribe un <code>.gitignore</code> para un proyecto Bedrock que ignore <code>/.env</code>, <code>/web/wp</code>, <code>/web/app/uploads</code>, <code>/web/app/plugins</code> y <code>/vendor</code> (todo lo que Composer regenera o lo que es dato/secreto), pero que SÍ versione tus themes y mu-plugins propios. Justifica cada exclusión.</p>
+      </div>
+      <div class="challenge">
+        <span class="label">Reto</span>
+        <p>Monta un mini frontend headless: una página HTML estática (o un componente Next.js) que llame a <code>getLatestPosts()</code> contra tu WP local y pinte títulos enlazados por slug. Maneja CORS (el REST API de WP solo añade cabeceras CORS para peticiones autenticadas; para lectura pública anónima cross-origin tendrás que añadir <code>Access-Control-Allow-Origin</code> vía <code>rest_pre_serve_request</code> o un proxy). Bonus: compara la misma consulta vía WPGraphQL y razona pros/cons (over-fetching del REST vs. queries a medida de GraphQL).</p>
+      </div>
+    </section>
+
+    <section class="card notes">
+      <h2>Mis notas</h2>
+      <p class="notes-status" id="notesStatus">Se guardan automáticamente en este navegador.</p>
+      <textarea id="noteBox" data-note-id="17" placeholder="Tus notas de esta lección…"></textarea>
+      <div class="toolbar">
+        <button class="btn secondary" type="button" onclick="window.print()">Imprimir / PDF</button>
+      </div>
+      <div class="notes-print" id="notesPrint"></div>
+      <div class="notes-lines" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span><span></span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Recap y qué sigue</h2>
+      <p>Ya sabes tratar WordPress como un proyecto Composer real: core y plugins desde wpackagist declarados en <code>composer.json</code>, configuración por entorno con <code>.env</code> + phpdotenv, y <code>wp-content</code> (como <code>web/app</code>) fuera del webroot por seguridad. Tienes la disciplina de deploy (build artifact inmutable, no editar en prod, <code>DISALLOW_FILE_MODS</code>, uploads como dato persistente y no como artifact, migraciones de DB) y entiendes el modo headless: WP como backend de contenido vía REST o WPGraphQL con un frontend desacoplado, con sus pros (frontend moderno, multi-canal) y contras (pierdes themes/preview/plugins de frontend, más piezas que operar).</p>
+      <p><strong>Qué sigue:</strong> con esto cierras la Fase 7. El siguiente paso es el <strong>capstone</strong> (lección 18): un proyecto final con calidad de producción que junta todo lo del curso —CPTs, bloques, REST, seguridad, performance y este flujo de Composer/deploy—.</p>
+    </section>
+
+  </main>
+</div>
+
+<footer class="site-foot">
+  <span class="wmark" aria-hidden="true">
+    <svg viewBox="0 0 100 100" role="img" aria-label="WordPress">
+      <circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" stroke-width="6"/>
+      <path d="M26 36 L40 70 L50 44 L60 70 L74 36" fill="none" stroke="currentColor"
+            stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    </svg>
+  </span>
+  <span>WordPress de 0 a experto · Lección 17 — Composer-based WP, deploy y headless</span>
+</footer>
+
+<script>
+(function () {
+  var box = document.getElementById('noteBox');
+  if (!box) return;
+  var N = box.getAttribute('data-note-id');
+  var KEY = 'wpCourse:note:' + N;
+  var status = document.getElementById('notesStatus');
+  var printDiv = document.getElementById('notesPrint');
+
+  try { box.value = localStorage.getItem(KEY) || ''; } catch (e) {}
+
+  var t;
+  box.addEventListener('input', function () {
+    try {
+      localStorage.setItem(KEY, box.value);
+      if (status) {
+        status.textContent = 'Guardado.';
+        clearTimeout(t);
+        t = setTimeout(function () {
+          status.textContent = 'Se guardan automáticamente en este navegador.';
+        }, 1200);
+      }
+    } catch (e) {
+      if (status) status.textContent = 'No se pudo guardar (localStorage no disponible).';
+    }
+  });
+
+  // Sincroniza si se editan las notas en otra pestaña (p. ej. el índice).
+  window.addEventListener('storage', function (e) {
+    if (e.key === KEY) { box.value = e.newValue || ''; }
+  });
+
+  // Vuelca el texto a un div imprimible antes de imprimir.
+  window.addEventListener('beforeprint', function () {
+    if (printDiv) printDiv.textContent = box.value;
+  });
+})();
+</script>
+</body>
+</html>

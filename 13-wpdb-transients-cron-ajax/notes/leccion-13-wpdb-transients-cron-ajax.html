@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<!--
+  Manual de la lección 13 — WPDB, transients, WP-Cron y AJAX/nonces.
+  Autocontenido: CSS de templates/notes.css embebido INLINE.
+-->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WPDB, transients, WP-Cron y AJAX/nonces — WordPress de 0 a experto</title>
+<style>
+/*
+ * notes.css — Identidad visual WordPress para los manuales de lección.
+ * Se EMBEBE INLINE en cada NN-*/notes/leccion-NN-*.html (archivo autocontenido).
+ * Paleta: WordPress blue. Tipografía: system-ui. Print-friendly A4.
+ */
+
+:root {
+    --wp-blue: #21759b;
+    --wp-blue-strong: #0073aa;
+    --wp-blue-dark: #135e7c;
+    --ink: #1e1e1e;
+    --ink-soft: #3c434a;
+    --muted: #646970;
+    --line: #dcdcde;
+    --bg: #f0f0f1;
+    --card: #ffffff;
+    --code-bg: #1e1e1e;
+    --code-ink: #e6e6e6;
+    --analogy-bg: #eef6fa;
+    --analogy-border: #21759b;
+    --warn-bg: #fcf3e6;
+    --warn-border: #d98500;
+    --warn-ink: #8a5300;
+    --ok-bg: #edf7ed;
+    --ok-border: #46883b;
+    --radius: 6px;
+    --maxw: 880px;
+}
+
+* { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, Roboto,
+        "Helvetica Neue", Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.65;
+}
+
+.wrap {
+    max-width: var(--maxw);
+    margin: 0 auto;
+    padding: 0 24px 80px;
+}
+
+/* ---------- Header / Footer with WordPress "W" logo ---------- */
+
+.site-head {
+    background: linear-gradient(180deg, var(--wp-blue-strong), var(--wp-blue-dark));
+    color: #fff;
+    border-bottom: 4px solid var(--wp-blue-dark);
+}
+
+.site-head .wrap {
+    padding-top: 28px;
+    padding-bottom: 28px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+.wmark {
+    flex: 0 0 auto;
+    width: 56px;
+    height: 56px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 50%;
+}
+
+.wmark svg { width: 38px; height: 38px; display: block; }
+
+.head-meta { display: flex; flex-direction: column; gap: 4px; }
+
+.kicker {
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-size: 12px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.85);
+}
+
+.site-head h1 { margin: 0; font-size: 26px; line-height: 1.2; font-weight: 700; }
+
+.pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+
+.pill {
+    font-size: 12px;
+    background: rgba(255, 255, 255, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    color: #fff;
+    padding: 2px 10px;
+    border-radius: 999px;
+}
+
+.site-foot {
+    border-top: 1px solid var(--line);
+    background: #fff;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.site-foot .wrap {
+    padding: 18px 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    justify-content: center;
+}
+
+.site-foot .wmark {
+    width: 30px; height: 30px;
+    background: #f0f0f1;
+    border-color: var(--line);
+}
+
+.site-foot .wmark svg { width: 20px; height: 20px; }
+
+/* ---------- Content ---------- */
+
+main { background: transparent; }
+
+section.card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 22px 26px;
+    margin: 22px 0;
+    box-shadow: 0 1px 0 rgba(0, 0, 0, 0.02);
+}
+
+h2 {
+    font-size: 21px;
+    margin: 0 0 12px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--line);
+    color: var(--ink);
+}
+
+h2 .num {
+    color: var(--wp-blue);
+    font-variant-numeric: tabular-nums;
+    margin-right: 8px;
+}
+
+h3 { font-size: 17px; margin: 20px 0 8px; color: var(--ink-soft); }
+
+p { margin: 10px 0; }
+
+a { color: var(--wp-blue-strong); }
+
+ul, ol { margin: 10px 0; padding-left: 22px; }
+li { margin: 4px 0; }
+
+.lead { font-size: 17px; color: var(--ink-soft); }
+
+.objectives { list-style: none; padding-left: 0; }
+.objectives li { padding-left: 26px; position: relative; }
+.objectives li::before {
+    content: "";
+    position: absolute;
+    left: 4px; top: 9px;
+    width: 9px; height: 9px;
+    border-radius: 2px;
+    background: var(--wp-blue);
+}
+
+/* ---------- Callouts ---------- */
+
+.callout {
+    border-left: 4px solid var(--line);
+    border-radius: 0 var(--radius) var(--radius) 0;
+    padding: 14px 18px;
+    margin: 16px 0;
+    background: #fafafa;
+}
+
+.callout .label {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 6px;
+}
+
+.callout.analogy { background: var(--analogy-bg); border-left-color: var(--analogy-border); }
+.callout.analogy .label { color: var(--wp-blue-dark); }
+
+.callout.warn { background: var(--warn-bg); border-left-color: var(--warn-border); }
+.callout.warn .label { color: var(--warn-ink); }
+
+.callout.ok { background: var(--ok-bg); border-left-color: var(--ok-border); }
+.callout.ok .label { color: var(--ok-border); }
+
+/* ---------- Code ---------- */
+
+pre {
+    background: var(--code-bg);
+    color: var(--code-ink);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    overflow-x: auto;
+    font-size: 13.5px;
+    line-height: 1.55;
+    margin: 14px 0;
+    border: 1px solid #000;
+}
+
+pre code {
+    font-family: "SF Mono", "JetBrains Mono", "Fira Code", Menlo, Consolas, monospace;
+    background: none;
+    padding: 0;
+    color: inherit;
+    white-space: pre;
+}
+
+code {
+    font-family: "SF Mono", "JetBrains Mono", "Fira Code", Menlo, Consolas, monospace;
+    background: #eef1f3;
+    color: #0a4b66;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-size: 0.9em;
+}
+
+.code-label {
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin: 14px 0 -8px;
+}
+
+/* ---------- Tables ---------- */
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0;
+    font-size: 14.5px;
+}
+th, td { text-align: left; padding: 8px 12px; border: 1px solid var(--line); vertical-align: top; }
+th { background: #f6f7f7; font-weight: 600; }
+
+/* ---------- Glossary ---------- */
+
+.glossary dl { margin: 0; }
+.glossary dt { font-weight: 700; color: var(--wp-blue-dark); margin-top: 12px; }
+.glossary dd { margin: 2px 0 0; padding-left: 0; color: var(--ink-soft); }
+
+/* ---------- Exercises / challenge ---------- */
+
+.exercise {
+    border: 1px dashed var(--wp-blue);
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    margin: 14px 0;
+    background: #f7fbfd;
+}
+.exercise .label { color: var(--wp-blue-dark); font-weight: 700; }
+
+.challenge {
+    border: 1px solid var(--wp-blue-strong);
+    border-left-width: 5px;
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    margin: 16px 0;
+    background: #eef6fa;
+}
+.challenge .label { color: var(--wp-blue-dark); font-weight: 700; }
+
+/* ---------- Notes ---------- */
+
+.notes textarea {
+    width: 100%;
+    min-height: 180px;
+    resize: vertical;
+    font: inherit;
+    font-size: 14.5px;
+    line-height: 1.55;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: #fffef7;
+    color: var(--ink);
+}
+.notes textarea:focus { outline: 2px solid var(--wp-blue); border-color: var(--wp-blue); }
+.notes-status { font-size: 12px; color: var(--muted); margin-top: 6px; }
+.notes-print { display: none; }
+
+.toolbar { display: flex; gap: 10px; flex-wrap: wrap; margin: 8px 0 0; }
+.btn {
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+    border: 1px solid var(--wp-blue-strong);
+    background: var(--wp-blue-strong);
+    color: #fff;
+    padding: 7px 14px;
+    border-radius: 4px;
+}
+.btn.secondary { background: #fff; color: var(--wp-blue-strong); }
+.btn:hover { background: var(--wp-blue-dark); border-color: var(--wp-blue-dark); color: #fff; }
+
+.crumbs { font-size: 13px; margin: 18px 0 0; }
+.crumbs a { color: var(--wp-blue-strong); text-decoration: none; }
+.crumbs a:hover { text-decoration: underline; }
+
+/* ---------- Print ---------- */
+
+@media print {
+    @page { size: A4; margin: 16mm 14mm; }
+    body { background: #fff; font-size: 11.5pt; line-height: 1.5; }
+    .wrap { max-width: none; padding: 0; }
+    .site-head { background: #fff !important; color: #000; border-bottom: 2px solid var(--wp-blue); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .site-head .kicker, .site-head h1, .site-head .pill { color: #000; }
+    .wmark { background: #fff; border-color: var(--wp-blue); }
+    .wmark svg { filter: none; }
+    .pill { border-color: #999; }
+    section.card { box-shadow: none; border: 1px solid #bbb; break-inside: avoid; page-break-inside: avoid; }
+    h2 { break-after: avoid; page-break-after: avoid; }
+    pre { white-space: pre-wrap; word-wrap: break-word; border-color: #999; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .callout, .exercise, .challenge { break-inside: avoid; page-break-inside: avoid; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .toolbar, .notes-status { display: none !important; }
+    .notes textarea { display: none; }
+    .notes-print { display: block; border: 1px solid #999; border-radius: 6px; padding: 10px 12px; min-height: 40px; white-space: pre-wrap; }
+    .notes-lines { display: block; margin-top: 8px; }
+    .notes-lines span { display: block; border-bottom: 1px solid #bbb; height: 26px; }
+    a { color: #000; text-decoration: none; }
+    .page-break { break-before: page; page-break-before: always; }
+}
+</style>
+</head>
+<body>
+
+<header class="site-head">
+  <div class="wrap">
+    <span class="wmark" aria-hidden="true">
+      <svg viewBox="0 0 100 100" role="img" aria-label="WordPress">
+        <circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" stroke-width="6"/>
+        <path d="M26 36 L40 70 L50 44 L60 70 L74 36" fill="none" stroke="currentColor"
+              stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      </svg>
+    </span>
+    <div class="head-meta">
+      <span class="kicker">Fase 5 · Datos y APIs · Lección 13</span>
+      <h1>WPDB, transients, WP-Cron y AJAX/nonces</h1>
+      <div class="pill-row">
+        <span class="pill">Proyecto: 13-wpdb-transients-cron-ajax</span>
+        <span class="pill">Duración: ~75 min</span>
+        <span class="pill">Nivel: Fase 5</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <p class="crumbs"><a href="../../index.html">&larr; Índice del curso</a></p>
+  <main>
+
+    <section class="card">
+      <h2><span class="num">13</span>Objetivos</h2>
+      <p class="lead">Dominar las cuatro piezas de "fontanería" de datos y procesos de WordPress: queries crudas seguras, cache con TTL, tareas programadas y peticiones AJAX protegidas.</p>
+      <ul class="objectives">
+        <li>Usar <code>$wpdb</code> para SQL crudo SOLO cuando hace falta, SIEMPRE con <code>$wpdb-&gt;prepare()</code> para evitar SQL injection.</li>
+        <li>Cachear resultados con la Transients API (<code>get_transient</code> / <code>set_transient</code> / <code>delete_transient</code> con TTL) siguiendo el patrón cache-aside.</li>
+        <li>Programar tareas con WP-Cron (<code>wp_schedule_event</code>, intervalos custom con <code>cron_schedules</code>) y exponer un endpoint admin-ajax (<code>wp_ajax_*</code>) protegido con nonce.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Modelo mental</h2>
+      <p><code>$wpdb</code> es el acceso de bajo nivel a la conexión SQL: úsalo solo cuando <code>WP_Query</code> o la Options API no expresan lo que necesitas (típicamente un <code>GROUP BY</code> o un join a tablas custom). La regla innegociable es que todo valor dinámico pasa por <code>$wpdb-&gt;prepare()</code> (consultas parametrizadas, anti-SQLi) y que el nombre de tabla se toma de <code>$wpdb-&gt;posts</code> y nunca se hardcodea el prefijo.</p>
+      <p>Los <strong>transients</strong> son la cache con expiración integrada: <code>get_transient()</code> devuelve <code>false</code> en miss o al expirar, así que el patrón cache-aside es "lee la cache; si <code>false</code>, recalcula y guarda con TTL". <strong>WP-Cron</strong> permite ejecutar callbacks de forma periódica, pero es "pseudo-cron": los eventos se comprueban en el siguiente page load tras la hora de vencimiento (se disparan por tráfico, no por un timer del sistema). Y <strong>admin-ajax</strong> (<code>wp_ajax_{action}</code> para logueados, <code>wp_ajax_nopriv_{action}</code> para anónimos) atiende peticiones AJAX, siempre protegidas con un <em>nonce</em> verificado por <code>check_ajax_referer()</code>.</p>
+
+      <div class="callout analogy">
+        <span class="label">Analogía PHP / Laravel / Magento</span>
+        <p><code>$wpdb</code> es <code>\Magento\Framework\App\ResourceConnection</code>: el gateway crudo a la BD, y <code>prepare()</code> son tus <em>bound parameters</em> de toda la vida. Los <strong>transients</strong> son <code>cache-&gt;save($data, $key, $tags, $ttl)</code> de Magento o un <code>Cache::remember()</code> de Laravel (Redis con TTL). <strong>WP-Cron</strong> es el <code>crontab.xml</code> de Magento, pero con el matiz de que aquí lo dispara el tráfico, no el sistema. Y el <strong>nonce</strong> de admin-ajax es el token CSRF: el <code>@csrf</code> de Blade / el form key de Magento.</p>
+      </div>
+
+      <h3>WPDB con prepare() y patrón cache-aside</h3>
+      <p>Combina los dos: una query cruda agregada, cacheada en un transient para no golpear la BD en cada request.</p>
+
+      <p class="code-label">PHP / lesson-13-wpdb-cron-ajax.php</p>
+<pre><code>function query_post_stats(): array {
+    global $wpdb;
+    $status = 'publish';
+    // %s lo enlaza prepare() de forma segura; la tabla viene del objeto.
+    $sql = $wpdb-&gt;prepare(
+        "SELECT post_type, COUNT(*) AS total
+         FROM {$wpdb-&gt;posts}
+         WHERE post_status = %s
+         GROUP BY post_type",
+        $status
+    );
+    return (array) $wpdb-&gt;get_results( $sql, ARRAY_A );
+}
+
+function get_post_stats( bool $force = false ): array {
+    if ( ! $force ) {
+        $cached = get_transient( 'lesson_13_post_stats' );
+        if ( false !== $cached &amp;&amp; is_array( $cached ) ) {
+            return $cached; // HIT.
+        }
+    }
+    $stats = query_post_stats();        // MISS -&gt; recalcula.
+    set_transient( 'lesson_13_post_stats', $stats, 15 * MINUTE_IN_SECONDS );
+    return $stats;
+}</code></pre>
+
+      <h3>WP-Cron: intervalo custom + evento recurrente</h3>
+      <p>Los intervalos por defecto son <code>hourly</code>, <code>twicedaily</code> y <code>daily</code>. Para otra cadencia añades uno con el filtro <code>cron_schedules</code> y agendas el evento (idempotente, con guarda <code>wp_next_scheduled()</code>) en la activación.</p>
+
+      <p class="code-label">PHP / lesson-13-wpdb-cron-ajax.php</p>
+<pre><code>add_filter( 'cron_schedules', function ( array $schedules ): array {
+    $schedules['lesson_13_five_minutes'] = array(
+        'interval' =&gt; 5 * MINUTE_IN_SECONDS,
+        'display'  =&gt; 'Every five minutes (lesson 13)',
+    );
+    return $schedules;
+} );
+
+add_action( 'lesson_13_refresh_stats', function () {
+    get_post_stats( true ); // fuerza el refresco de la cache.
+} );
+
+register_activation_hook( __FILE__, function () {
+    if ( ! wp_next_scheduled( 'lesson_13_refresh_stats' ) ) {
+        wp_schedule_event( time(), 'lesson_13_five_minutes', 'lesson_13_refresh_stats' );
+    }
+} );</code></pre>
+
+      <h3>admin-ajax con nonce</h3>
+      <p>El front recibe URL + nonce vía <code>wp_localize_script()</code>; el handler valida el nonce y la capability antes de responder JSON. Para APIs nuevas la REST API (lección 12) suele ser mejor; admin-ajax sigue siendo común en wp-admin y código legacy.</p>
+
+      <p class="code-label">PHP / lesson-13-wpdb-cron-ajax.php</p>
+<pre><code>add_action( 'wp_ajax_lesson_13_get_stats', function () {
+    // Verifica el nonce; el tercer arg (true) hace que un fallo mande 403 y muera.
+    check_ajax_referer( 'lesson_13_stats', 'nonce', true );
+
+    if ( ! current_user_can( 'edit_posts' ) ) {
+        wp_send_json_error( array( 'message' =&gt; 'Forbidden.' ), 403 );
+    }
+    wp_send_json_success( array( 'stats' =&gt; get_post_stats() ) );
+} );</code></pre>
+    </section>
+
+    <section class="card">
+      <h2>Práctica guiada</h2>
+      <p>El plugin (<code>plugin/lesson-13-wpdb-cron-ajax.php</code>) junta las cuatro piezas. Pasos: 1) enlaza con symlink y activa el plugin; 2) lista el evento de cron y el schedule custom con WP-CLI; 3) dispara el evento a mano y comprueba que el transient se rellena; 4) desde la consola del navegador en el Dashboard llama al endpoint admin-ajax usando <code>lesson13Ajax.nonce</code>; 5) repite la llamada sin nonce y observa el <code>-1</code> / 403.</p>
+
+      <div class="callout warn">
+        <span class="label">Error común</span>
+        <p><strong>Síntoma:</strong> El evento de cron aparece agendado pero el callback "no corre" en una instalación local de bajo tráfico, o el transient nunca se refresca solo.<br>
+           <strong>Causa raíz:</strong> WP-Cron es pseudo-cron: solo se comprueba en el siguiente page load tras la hora de vencimiento. Sin visitas, nada lo dispara. Además, si está <code>define( 'DISABLE_WP_CRON', true )</code> sin un cron de sistema que llame a <code>wp-cron.php</code>, no se ejecuta nunca.<br>
+           <strong>Arreglo:</strong> En local fuérzalo con <code>ddev wp cron event run lesson_13_refresh_stats</code> (o genera tráfico). En producción, la práctica recomendada es <code>define( 'DISABLE_WP_CRON', true )</code> y un cron de sistema real (p. ej. <code>* * * * * curl https://.../wp-cron.php?doing_wp_cron</code>) para una ejecución fiable.</p>
+      </div>
+
+      <div class="callout ok">
+        <span class="label">Verifícalo</span>
+        <p><code>ddev wp cron event list | grep lesson_13</code> muestra el evento; <code>ddev wp cron schedule list | grep lesson_13</code> el intervalo. Tras <code>ddev wp cron event run lesson_13_refresh_stats</code>, <code>ddev wp transient get lesson_13_post_stats --format=json</code> devuelve las stats. El endpoint admin-ajax responde <code>{"success":true,...}</code> con nonce válido y <code>-1</code> sin él.</p>
+      </div>
+    </section>
+
+    <section class="card glossary">
+      <h2>Mini-glosario</h2>
+      <dl>
+        <dt>$wpdb-&gt;prepare()</dt><dd>Construye una query con placeholders (<code>%s</code>, <code>%d</code>, <code>%f</code>) enlazando los valores de forma segura. Es la defensa contra SQL injection; nunca concatenes input en la SQL.</dd>
+        <dt>Transient</dt><dd>Par clave/valor con expiración (TTL). Con object cache persistente (Redis) vive en memoria; si no, en <code>wp_options</code>. <code>get_transient()</code> devuelve <code>false</code> en miss o al expirar.</dd>
+        <dt>Cache-aside</dt><dd>Patrón: lee de la cache; si falla, calcula desde el origen y guarda en cache. El consumidor gestiona la cache, no la capa de datos.</dd>
+        <dt>WP-Cron</dt><dd>Sistema de tareas programadas disparado por tráfico (pseudo-cron). <code>wp_schedule_event()</code> agenda; <code>cron_schedules</code> define intervalos custom.</dd>
+        <dt>Nonce</dt><dd>"Number used once": token de un solo uso ligado a usuario + acción + tiempo. Protege contra CSRF. Se crea con <code>wp_create_nonce()</code> y se valida con <code>check_ajax_referer()</code> / <code>wp_verify_nonce()</code>.</dd>
+        <dt>admin-ajax</dt><dd><code>wp-admin/admin-ajax.php</code>: endpoint que despacha por la acción a los hooks <code>wp_ajax_{action}</code> (logueados) y <code>wp_ajax_nopriv_{action}</code> (anónimos).</dd>
+      </dl>
+    </section>
+
+    <section class="card">
+      <h2>Ejercicios</h2>
+      <div class="exercise">
+        <span class="label">Ejercicio 1</span>
+        <p>Reescribe <code>query_post_stats()</code> para aceptar un <code>$post_type</code> dinámico y filtrar también por él en el <code>WHERE</code>, usando un segundo placeholder <code>%s</code> en <code>prepare()</code>. Verifica con un valor malicioso (p. ej. <code>"' OR '1'='1"</code>) que la query sigue siendo segura.</p>
+      </div>
+      <div class="exercise">
+        <span class="label">Ejercicio 2</span>
+        <p>Invalida la cache cuando cambian los datos: engancha <code>save_post</code> y <code>deleted_post</code> a un callback que llame a <code>delete_transient( 'lesson_13_post_stats' )</code>. Así el transient se recalcula en la siguiente lectura en vez de servir datos viejos hasta el TTL.</p>
+      </div>
+      <div class="challenge">
+        <span class="label">Reto</span>
+        <p>Migra el endpoint admin-ajax a la REST API de la lección 12: registra <code>GET /lesson-13/v1/stats</code> con un <code>permission_callback</code> que use <code>current_user_can( 'edit_posts' )</code>, devolviendo el mismo payload cacheado. Compara la verificación de nonce de admin-ajax con la autenticación de REST (cookie + nonce <code>X-WP-Nonce</code>, o Application Passwords) y razona cuándo usar cada uno.</p>
+      </div>
+    </section>
+
+    <section class="card notes">
+      <h2>Mis notas</h2>
+      <p class="notes-status" id="notesStatus">Se guardan automáticamente en este navegador.</p>
+      <textarea id="noteBox" data-note-id="13" placeholder="Tus notas de esta lección…"></textarea>
+      <div class="toolbar">
+        <button class="btn secondary" type="button" onclick="window.print()">Imprimir / PDF</button>
+      </div>
+      <div class="notes-print" id="notesPrint"></div>
+      <div class="notes-lines" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span><span></span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Recap y qué sigue</h2>
+      <p>Cuatro mecanismos de datos y procesos: <code>$wpdb</code> + <code>prepare()</code> para SQL crudo seguro (solo cuando hace falta), Transients API como cache con TTL en patrón cache-aside, WP-Cron para tareas periódicas (con su naturaleza disparada por tráfico y el truco de <code>DISABLE_WP_CRON</code> + cron de sistema), y admin-ajax con nonce para peticiones AJAX, recordando que REST suele ser la opción moderna.</p>
+      <p><strong>Qué sigue:</strong> Fase 6 — Lección 14: seguridad a fondo (nonces, sanitization/escaping, capabilities/roles y anti-SQLi). Esta lección ya introdujo nonces y <code>prepare()</code>; la 14 los sistematiza como disciplina de seguridad.</p>
+    </section>
+
+  </main>
+</div>
+
+<footer class="site-foot">
+  <span class="wmark" aria-hidden="true">
+    <svg viewBox="0 0 100 100" role="img" aria-label="WordPress">
+      <circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" stroke-width="6"/>
+      <path d="M26 36 L40 70 L50 44 L60 70 L74 36" fill="none" stroke="currentColor"
+            stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    </svg>
+  </span>
+  <span>WordPress de 0 a experto · Lección 13 — WPDB, transients, WP-Cron y AJAX/nonces</span>
+</footer>
+
+<script>
+(function () {
+  var box = document.getElementById('noteBox');
+  if (!box) return;
+  var N = box.getAttribute('data-note-id');
+  var KEY = 'wpCourse:note:' + N;
+  var status = document.getElementById('notesStatus');
+  var printDiv = document.getElementById('notesPrint');
+
+  try { box.value = localStorage.getItem(KEY) || ''; } catch (e) {}
+
+  var t;
+  box.addEventListener('input', function () {
+    try {
+      localStorage.setItem(KEY, box.value);
+      if (status) {
+        status.textContent = 'Guardado.';
+        clearTimeout(t);
+        t = setTimeout(function () {
+          status.textContent = 'Se guardan automáticamente en este navegador.';
+        }, 1200);
+      }
+    } catch (e) {
+      if (status) status.textContent = 'No se pudo guardar (localStorage no disponible).';
+    }
+  });
+
+  // Sincroniza si se editan las notas en otra pestaña (p. ej. el índice).
+  window.addEventListener('storage', function (e) {
+    if (e.key === KEY) { box.value = e.newValue || ''; }
+  });
+
+  // Vuelca el texto a un div imprimible antes de imprimir.
+  window.addEventListener('beforeprint', function () {
+    if (printDiv) printDiv.textContent = box.value;
+  });
+})();
+</script>
+</body>
+</html>

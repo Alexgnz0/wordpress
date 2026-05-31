@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WP_Query y The Loop — WordPress de 0 a experto</title>
+<style>
+/*
+ * notes.css — Identidad visual WordPress para los manuales de lección.
+ * Se EMBEBE INLINE en cada NN-*/notes/leccion-NN-*.html (archivo autocontenido).
+ * Paleta: WordPress blue. Tipografía: system-ui. Print-friendly A4.
+ */
+
+:root {
+    --wp-blue: #21759b;
+    --wp-blue-strong: #0073aa;
+    --wp-blue-dark: #135e7c;
+    --ink: #1e1e1e;
+    --ink-soft: #3c434a;
+    --muted: #646970;
+    --line: #dcdcde;
+    --bg: #f0f0f1;
+    --card: #ffffff;
+    --code-bg: #1e1e1e;
+    --code-ink: #e6e6e6;
+    --analogy-bg: #eef6fa;
+    --analogy-border: #21759b;
+    --warn-bg: #fcf3e6;
+    --warn-border: #d98500;
+    --warn-ink: #8a5300;
+    --ok-bg: #edf7ed;
+    --ok-border: #46883b;
+    --radius: 6px;
+    --maxw: 880px;
+}
+
+* { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, Roboto,
+        "Helvetica Neue", Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.65;
+}
+
+.wrap {
+    max-width: var(--maxw);
+    margin: 0 auto;
+    padding: 0 24px 80px;
+}
+
+/* ---------- Header / Footer with WordPress "W" logo ---------- */
+
+.site-head {
+    background: linear-gradient(180deg, var(--wp-blue-strong), var(--wp-blue-dark));
+    color: #fff;
+    border-bottom: 4px solid var(--wp-blue-dark);
+}
+
+.site-head .wrap {
+    padding-top: 28px;
+    padding-bottom: 28px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+.wmark {
+    flex: 0 0 auto;
+    width: 56px;
+    height: 56px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 50%;
+}
+
+.wmark svg { width: 38px; height: 38px; display: block; }
+
+.head-meta { display: flex; flex-direction: column; gap: 4px; }
+
+.kicker {
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-size: 12px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.85);
+}
+
+.site-head h1 { margin: 0; font-size: 26px; line-height: 1.2; font-weight: 700; }
+
+.pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+
+.pill {
+    font-size: 12px;
+    background: rgba(255, 255, 255, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    color: #fff;
+    padding: 2px 10px;
+    border-radius: 999px;
+}
+
+.site-foot {
+    border-top: 1px solid var(--line);
+    background: #fff;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.site-foot .wrap {
+    padding: 18px 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    justify-content: center;
+}
+
+.site-foot .wmark {
+    width: 30px; height: 30px;
+    background: #f0f0f1;
+    border-color: var(--line);
+}
+
+.site-foot .wmark svg { width: 20px; height: 20px; }
+
+/* ---------- Content ---------- */
+
+main { background: transparent; }
+
+section.card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 22px 26px;
+    margin: 22px 0;
+    box-shadow: 0 1px 0 rgba(0, 0, 0, 0.02);
+}
+
+h2 {
+    font-size: 21px;
+    margin: 0 0 12px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--line);
+    color: var(--ink);
+}
+
+h2 .num {
+    color: var(--wp-blue);
+    font-variant-numeric: tabular-nums;
+    margin-right: 8px;
+}
+
+h3 { font-size: 17px; margin: 20px 0 8px; color: var(--ink-soft); }
+
+p { margin: 10px 0; }
+
+a { color: var(--wp-blue-strong); }
+
+ul, ol { margin: 10px 0; padding-left: 22px; }
+li { margin: 4px 0; }
+
+.lead { font-size: 17px; color: var(--ink-soft); }
+
+.objectives { list-style: none; padding-left: 0; }
+.objectives li { padding-left: 26px; position: relative; }
+.objectives li::before {
+    content: "";
+    position: absolute;
+    left: 4px; top: 9px;
+    width: 9px; height: 9px;
+    border-radius: 2px;
+    background: var(--wp-blue);
+}
+
+/* ---------- Callouts ---------- */
+
+.callout {
+    border-left: 4px solid var(--line);
+    border-radius: 0 var(--radius) var(--radius) 0;
+    padding: 14px 18px;
+    margin: 16px 0;
+    background: #fafafa;
+}
+
+.callout .label {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 6px;
+}
+
+.callout.analogy { background: var(--analogy-bg); border-left-color: var(--analogy-border); }
+.callout.analogy .label { color: var(--wp-blue-dark); }
+
+.callout.warn { background: var(--warn-bg); border-left-color: var(--warn-border); }
+.callout.warn .label { color: var(--warn-ink); }
+
+.callout.ok { background: var(--ok-bg); border-left-color: var(--ok-border); }
+.callout.ok .label { color: var(--ok-border); }
+
+/* ---------- Code ---------- */
+
+pre {
+    background: var(--code-bg);
+    color: var(--code-ink);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    overflow-x: auto;
+    font-size: 13.5px;
+    line-height: 1.55;
+    margin: 14px 0;
+    border: 1px solid #000;
+}
+
+pre code {
+    font-family: "SF Mono", "JetBrains Mono", "Fira Code", Menlo, Consolas, monospace;
+    background: none;
+    padding: 0;
+    color: inherit;
+    white-space: pre;
+}
+
+code {
+    font-family: "SF Mono", "JetBrains Mono", "Fira Code", Menlo, Consolas, monospace;
+    background: #eef1f3;
+    color: #0a4b66;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-size: 0.9em;
+}
+
+.code-label {
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin: 14px 0 -8px;
+}
+
+/* ---------- Tables ---------- */
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0;
+    font-size: 14.5px;
+}
+th, td { text-align: left; padding: 8px 12px; border: 1px solid var(--line); vertical-align: top; }
+th { background: #f6f7f7; font-weight: 600; }
+
+/* ---------- Glossary ---------- */
+
+.glossary dl { margin: 0; }
+.glossary dt { font-weight: 700; color: var(--wp-blue-dark); margin-top: 12px; }
+.glossary dd { margin: 2px 0 0; padding-left: 0; color: var(--ink-soft); }
+
+/* ---------- Exercises / challenge ---------- */
+
+.exercise {
+    border: 1px dashed var(--wp-blue);
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    margin: 14px 0;
+    background: #f7fbfd;
+}
+.exercise .label { color: var(--wp-blue-dark); font-weight: 700; }
+
+.challenge {
+    border: 1px solid var(--wp-blue-strong);
+    border-left-width: 5px;
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    margin: 16px 0;
+    background: #eef6fa;
+}
+.challenge .label { color: var(--wp-blue-dark); font-weight: 700; }
+
+/* ---------- Notes ---------- */
+
+.notes textarea {
+    width: 100%;
+    min-height: 180px;
+    resize: vertical;
+    font: inherit;
+    font-size: 14.5px;
+    line-height: 1.55;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: #fffef7;
+    color: var(--ink);
+}
+.notes textarea:focus { outline: 2px solid var(--wp-blue); border-color: var(--wp-blue); }
+.notes-status { font-size: 12px; color: var(--muted); margin-top: 6px; }
+.notes-print { display: none; }
+
+.toolbar { display: flex; gap: 10px; flex-wrap: wrap; margin: 8px 0 0; }
+.btn {
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+    border: 1px solid var(--wp-blue-strong);
+    background: var(--wp-blue-strong);
+    color: #fff;
+    padding: 7px 14px;
+    border-radius: 4px;
+}
+.btn.secondary { background: #fff; color: var(--wp-blue-strong); }
+.btn:hover { background: var(--wp-blue-dark); border-color: var(--wp-blue-dark); color: #fff; }
+
+.crumbs { font-size: 13px; margin: 18px 0 0; }
+.crumbs a { color: var(--wp-blue-strong); text-decoration: none; }
+.crumbs a:hover { text-decoration: underline; }
+
+/* ---------- Print ---------- */
+
+@media print {
+    @page { size: A4; margin: 16mm 14mm; }
+    body { background: #fff; font-size: 11.5pt; line-height: 1.5; }
+    .wrap { max-width: none; padding: 0; }
+    .site-head { background: #fff !important; color: #000; border-bottom: 2px solid var(--wp-blue); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .site-head .kicker, .site-head h1, .site-head .pill { color: #000; }
+    .wmark { background: #fff; border-color: var(--wp-blue); }
+    .wmark svg { filter: none; }
+    .pill { border-color: #999; }
+    section.card { box-shadow: none; border: 1px solid #bbb; break-inside: avoid; page-break-inside: avoid; }
+    h2 { break-after: avoid; page-break-after: avoid; }
+    pre { white-space: pre-wrap; word-wrap: break-word; border-color: #999; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .callout, .exercise, .challenge { break-inside: avoid; page-break-inside: avoid; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .toolbar, .notes-status { display: none !important; }
+    .notes textarea { display: none; }
+    .notes-print { display: block; border: 1px solid #999; border-radius: 6px; padding: 10px 12px; min-height: 40px; white-space: pre-wrap; }
+    .notes-lines { display: block; margin-top: 8px; }
+    .notes-lines span { display: block; border-bottom: 1px solid #bbb; height: 26px; }
+    a { color: #000; text-decoration: none; }
+    .page-break { break-before: page; page-break-before: always; }
+}
+</style>
+</head>
+<body>
+
+<header class="site-head">
+  <div class="wrap">
+    <span class="wmark" aria-hidden="true">
+      <svg viewBox="0 0 100 100" role="img" aria-label="WordPress">
+        <circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" stroke-width="6"/>
+        <path d="M26 36 L40 70 L50 44 L60 70 L74 36" fill="none" stroke="currentColor"
+              stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      </svg>
+    </span>
+    <div class="head-meta">
+      <span class="kicker">Fase 0 · Lección 02</span>
+      <h1>WP_Query y The Loop</h1>
+      <div class="pill-row">
+        <span class="pill">Proyecto: 02-wp-query-y-the-loop</span>
+        <span class="pill">Duración: ~55 min</span>
+        <span class="pill">Nivel: Fase 0</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <p class="crumbs"><a href="../../index.html">&larr; Índice del curso</a></p>
+  <main>
+
+    <section class="card">
+      <h2><span class="num">02</span>Objetivos</h2>
+      <p class="lead">Usar <code>WP_Query</code> como el query builder de WordPress (≈ Eloquent / Magento <code>CollectionFactory</code>) y recorrer los resultados con The Loop. Entender la diferencia entre la main query y las secondary queries, y cómo modificar la main con <code>pre_get_posts</code> sin romper nada.</p>
+      <ul class="objectives">
+        <li>Construir queries con los args clave: <code>post_type</code>, <code>tax_query</code>, <code>meta_query</code>, <code>orderby</code>, <code>paged</code>, <code>posts_per_page</code>.</li>
+        <li>Recorrer resultados con The Loop (<code>have_posts()</code> / <code>the_post()</code>) y template tags (<code>the_title</code>, <code>the_content</code>), y cerrar con <code>wp_reset_postdata()</code>.</li>
+        <li>Distinguir main query vs secondary query y modificar la main con <code>pre_get_posts</code> en vez de crear una nueva.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Modelo mental</h2>
+      <p><code>WP_Query</code> es una clase que traduce un array de argumentos a SQL contra <code>wp_posts</code> (con sus joins a <code>postmeta</code>, <code>term_relationships</code>, etc.) y te devuelve un <em>resultset</em> de objetos <code>WP_Post</code>. No escribes SQL: declaras intención (<code>'post_type' =&gt; 'post', 'posts_per_page' =&gt; 5</code>) y la clase se encarga. The Loop es el <code>foreach</code> sobre ese resultset, pero con un giro: en cada iteración <code>the_post()</code> coloca el post actual en una variable <strong>global</strong> (<code>$post</code>) para que los template tags (<code>the_title()</code>, <code>the_content()</code>) sepan de qué post hablar. Ese estado global es la razón de <code>wp_reset_postdata()</code>.</p>
+
+      <div class="callout analogy">
+        <span class="label">Analogía PHP / Laravel / Magento</span>
+        <p><code>new WP_Query($args)</code> es tu <code>Product::where(...)-&gt;get()</code> de Eloquent o tu <code>$collection = $collectionFactory-&gt;create(); $collection-&gt;addFieldToFilter(...)</code> de Magento: un query builder declarativo. <code>tax_query</code>/<code>meta_query</code> son los <code>addAttributeToFilter()</code>/<code>join</code> sobre la EAV. The Loop es iterar esa colección (<code>foreach ($collection as $product)</code>), solo que WordPress usa una variable global en lugar de pasarte el item explícitamente. Y <code>pre_get_posts</code> es un <em>observer/around</em> sobre la query antes de ejecutarse: el sitio idiomático para alterar la colección por defecto sin reconstruirla.</p>
+      </div>
+
+      <h3>Una secondary query real</h3>
+      <p>Una <strong>secondary query</strong> es la que tú creas a mano (<code>new WP_Query</code>) para mostrar contenido <em>además</em> del principal: "últimos 5 posts destacados", "productos relacionados", un carrusel. La <strong>main query</strong>, en cambio, es la que WordPress ejecuta solo a partir de la URL (lección 00) y que alimenta The Loop por defecto del template. Para una secondary query siempre cierras con <code>wp_reset_postdata()</code> para restaurar el <code>$post</code> global de la main query.</p>
+
+      <p class="code-label">php · secondary query con tax_query + meta_query</p>
+<pre><code>&lt;?php
+/**
+ * Featured posts in a category, ordered by a numeric meta value.
+ * Devuelve hasta 5 posts de la category 'news' marcados como featured.
+ */
+$featured = new WP_Query(
+    array(
+        'post_type'           =&gt; 'post',
+        'post_status'         =&gt; 'publish',
+        'posts_per_page'      =&gt; 5,
+        'no_found_rows'       =&gt; true,   // no necesitamos paginación: salta SQL_CALC_FOUND_ROWS
+        'ignore_sticky_posts' =&gt; true,
+        'orderby'             =&gt; 'meta_value_num',
+        'meta_key'            =&gt; 'lesson02_priority',
+        'order'               =&gt; 'DESC',
+        'tax_query'           =&gt; array(
+            array(
+                'taxonomy' =&gt; 'category',
+                'field'    =&gt; 'slug',
+                'terms'    =&gt; array( 'news' ),
+            ),
+        ),
+        'meta_query'          =&gt; array(
+            array(
+                'key'     =&gt; 'lesson02_featured',
+                'value'   =&gt; '1',
+                'compare' =&gt; '=',
+            ),
+        ),
+    )
+);
+
+if ( $featured-&gt;have_posts() ) {
+    echo '&lt;ul class="featured"&gt;';
+    while ( $featured-&gt;have_posts() ) {
+        $featured-&gt;the_post();
+        printf(
+            '&lt;li&gt;&lt;a href="%s"&gt;%s&lt;/a&gt;&lt;/li&gt;',
+            esc_url( get_permalink() ),
+            esc_html( get_the_title() )
+        );
+    }
+    echo '&lt;/ul&gt;';
+}
+
+wp_reset_postdata(); // CRÍTICO: restaura el $post global de la main query.</code></pre>
+
+      <h3>Modificar la main query: pre_get_posts</h3>
+      <p>Si lo que quieres es cambiar la query <em>principal</em> (p. ej. "muestra 12 posts por página en el archivo, no 10", o "incluye un CPT en la home"), no crees una secondary query: engánchate a <code>pre_get_posts</code>. Es un action que recibe el objeto <code>WP_Query</code> por referencia antes de que ejecute el SQL. Filtra siempre por <code>!is_admin()</code> y <code>$query-&gt;is_main_query()</code> para no afectar al admin ni a otras queries.</p>
+
+      <p class="code-label">php · pre_get_posts (en un plugin o functions.php)</p>
+<pre><code>&lt;?php
+add_action(
+    'pre_get_posts',
+    static function ( WP_Query $query ): void {
+        if ( is_admin() || ! $query-&gt;is_main_query() ) {
+            return;
+        }
+        // En el archive principal, muestra 12 por página y ordena por título.
+        if ( $query-&gt;is_archive() ) {
+            $query-&gt;set( 'posts_per_page', 12 );
+            $query-&gt;set( 'orderby', 'title' );
+            $query-&gt;set( 'order', 'ASC' );
+        }
+    }
+);</code></pre>
+    </section>
+
+    <section class="card">
+      <h2>Práctica guiada</h2>
+      <p>Probarás <code>WP_Query</code> sin montar un theme, usando WP-CLI para ejecutar PHP en el contexto de WordPress. Primero genera contenido de prueba; luego corre queries y observa The Loop.</p>
+
+      <p class="code-label">bash · datos de prueba y queries con WP-CLI</p>
+<pre><code># 1. Genera posts de prueba (si no tienes suficientes)
+ddev wp post generate --count=15 --post_type=post
+
+# 2. Cuenta cuántos posts publicados hay (capa WP, no SQL)
+ddev wp post list --post_type=post --post_status=publish --format=count
+
+# 3. Ejecuta una secondary query + The Loop desde la terminal
+ddev wp eval '
+$q = new WP_Query( array(
+    "post_type"      =&gt; "post",
+    "posts_per_page" =&gt; 3,
+    "orderby"        =&gt; "date",
+    "order"          =&gt; "DESC",
+) );
+while ( $q-&gt;have_posts() ) {
+    $q-&gt;the_post();
+    echo get_the_ID() . " :: " . get_the_title() . "\n";
+}
+wp_reset_postdata();
+'
+
+# 4. Inspecciona el SQL que WP_Query genera (útil para depurar)
+ddev wp eval '
+$q = new WP_Query( array( "post_type" =&gt; "post", "posts_per_page" =&gt; 5 ) );
+echo $q-&gt;request . "\n";
+'</code></pre>
+
+      <p>El plugin de demo de esta lección (<code>plugin/lesson-02.php</code>) registra un shortcode <code>[lesson02_featured]</code> que ejecuta la secondary query de arriba y renderiza la lista, para que veas el patrón completo en una página real.</p>
+
+      <div class="callout warn">
+        <span class="label">Error común</span>
+        <p><strong>Síntoma:</strong> Tras una secondary query, el resto de la página muestra el título/contenido equivocado, o un widget "hereda" el último post del bucle anterior. O bien tu <code>pre_get_posts</code> rompe el admin o el menú.<br>
+           <strong>Causa raíz:</strong> Olvidar <code>wp_reset_postdata()</code> deja el <code>$post</code> global apuntando al último item de tu secondary query, así que los template tags posteriores leen ese post fantasma. Y un <code>pre_get_posts</code> sin <code>is_main_query()</code>/<code>!is_admin()</code> altera <em>todas</em> las queries, incluidas las del admin y las secondary.<br>
+           <strong>Arreglo:</strong> Llama a <code>wp_reset_postdata()</code> justo después de cerrar el <code>while</code> de cada secondary query. En <code>pre_get_posts</code>, sal pronto si <code>is_admin()</code> o <code>! $query-&gt;is_main_query()</code>. (Nota: <code>wp_reset_query()</code> es para <code>query_posts()</code>, que NO debes usar; con <code>new WP_Query</code> el correcto es <code>wp_reset_postdata()</code>.)</p>
+      </div>
+
+      <div class="callout ok">
+        <span class="label">Verifícalo</span>
+        <p>Tras activar el plugin (<code>ddev wp plugin activate lesson-02</code>) y sembrar datos con <code>ddev wp eval-file 02-wp-query-y-the-loop/seed.php</code>, crea una página con el shortcode <code>[lesson02_featured]</code> y ábrela: debe listar solo los posts marcados como featured de la category <code>news</code>, ordenados por prioridad. Comprueba también que el título de la página (fuera del shortcode) sigue siendo correcto: prueba de que <code>wp_reset_postdata()</code> hizo su trabajo.</p>
+      </div>
+    </section>
+
+    <section class="card glossary">
+      <h2>Mini-glosario</h2>
+      <dl>
+        <dt>WP_Query</dt><dd>Clase que construye y ejecuta queries de contenido a partir de un array de args, devolviendo objetos <code>WP_Post</code>. El query builder de WordPress.</dd>
+        <dt>The Loop</dt><dd>El patrón <code>if ( have_posts() ) while ( have_posts() ) { the_post(); ... }</code> que itera el resultset y, vía template tags, renderiza cada post.</dd>
+        <dt>Template tag</dt><dd>Función como <code>the_title()</code>, <code>the_content()</code>, <code>get_permalink()</code> que opera sobre el <code>$post</code> global colocado por <code>the_post()</code>. Las variantes <code>the_*</code> imprimen; las <code>get_the_*</code> devuelven.</dd>
+        <dt>Main query</dt><dd>La <code>WP_Query</code> que WordPress ejecuta automáticamente desde la URL y que alimenta el Loop por defecto del template. Accesible en <code>$GLOBALS['wp_query']</code>.</dd>
+        <dt>Secondary query</dt><dd>Una <code>WP_Query</code> que creas tú (<code>new WP_Query</code>) para contenido adicional. Debe cerrarse con <code>wp_reset_postdata()</code>.</dd>
+        <dt>pre_get_posts</dt><dd>Action que recibe el <code>WP_Query</code> por referencia antes de ejecutar el SQL; el lugar idiomático para alterar la main query (filtrando por <code>is_main_query()</code> y <code>!is_admin()</code>).</dd>
+        <dt>tax_query / meta_query</dt><dd>Arrays de condiciones para filtrar por taxonomías y por meta (EAV) respectivamente, con soporte de relaciones <code>AND</code>/<code>OR</code>.</dd>
+      </dl>
+    </section>
+
+    <section class="card">
+      <h2>Ejercicios</h2>
+      <div class="exercise">
+        <span class="label">Ejercicio 1</span>
+        <p>Con <code>ddev wp eval</code>, escribe una secondary query que devuelva los 5 posts más recientes de tipo <code>post</code> y estado <code>publish</code>, e imprime <code>ID</code> y título con The Loop. Cierra con <code>wp_reset_postdata()</code>. Luego añade <code>echo $q-&gt;request;</code> para ver el SQL generado y comenta qué joins aparecen.</p>
+      </div>
+      <div class="exercise">
+        <span class="label">Ejercicio 2</span>
+        <p>Marca 3 posts con la meta <code>lesson02_featured = 1</code> y una <code>lesson02_priority</code> numérica distinta cada uno (usa <code>ddev wp post meta update</code>). Escribe una query con <code>meta_query</code> que filtre por featured y <code>orderby =&gt; meta_value_num</code> sobre <code>lesson02_priority</code>. Verifica que el orden de salida respeta la prioridad.</p>
+      </div>
+      <div class="challenge">
+        <span class="label">Reto</span>
+        <p>Escribe un <code>pre_get_posts</code> que, solo en el archivo principal del front-end, muestre 12 posts por página ordenados por título ascendente, sin afectar al admin ni a secondary queries. Verifica con <code>add_filter('posts_request', ...)</code> o <code>$wp_query-&gt;request</code> que el <code>LIMIT</code> y el <code>ORDER BY</code> del SQL cambiaron, y explica en tus notas por qué <code>is_main_query()</code> es imprescindible aquí.</p>
+      </div>
+    </section>
+
+    <section class="card notes">
+      <h2>Mis notas</h2>
+      <p class="notes-status" id="notesStatus">Se guardan automáticamente en este navegador.</p>
+      <textarea id="noteBox" data-note-id="2" placeholder="Tus notas de esta lección…"></textarea>
+      <div class="toolbar">
+        <button class="btn secondary" type="button" onclick="window.print()">Imprimir / PDF</button>
+      </div>
+      <div class="notes-print" id="notesPrint"></div>
+      <div class="notes-lines" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span><span></span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Recap y qué sigue</h2>
+      <p><strong>Recap:</strong> <code>WP_Query</code> es el query builder de WordPress: declaras args (<code>post_type</code>, <code>tax_query</code>, <code>meta_query</code>, <code>orderby</code>, <code>paged</code>) y obtienes un resultset de <code>WP_Post</code>. The Loop lo recorre apoyándose en el <code>$post</code> global, por eso toda secondary query cierra con <code>wp_reset_postdata()</code>. Para alterar la query principal se usa <code>pre_get_posts</code> (con <code>is_main_query()</code> y <code>!is_admin()</code>), nunca <code>query_posts()</code>.</p>
+      <p><strong>Qué sigue:</strong> Cierra la Fase 0. En la Fase 1 entras al corazón de WordPress: <strong>actions y filters</strong> (lección 03) — el sistema de hooks que ya intuiste con <code>pre_get_posts</code>, mapeado a observers y pipelines de Magento.</p>
+    </section>
+
+  </main>
+</div>
+
+<footer class="site-foot">
+  <span class="wmark" aria-hidden="true">
+    <svg viewBox="0 0 100 100" role="img" aria-label="WordPress">
+      <circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" stroke-width="6"/>
+      <path d="M26 36 L40 70 L50 44 L60 70 L74 36" fill="none" stroke="currentColor"
+            stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    </svg>
+  </span>
+  <span>WordPress de 0 a experto · Lección 02 — WP_Query y The Loop</span>
+</footer>
+
+<script>
+(function () {
+  var box = document.getElementById('noteBox');
+  if (!box) return;
+  var N = box.getAttribute('data-note-id');
+  var KEY = 'wpCourse:note:' + N;
+  var status = document.getElementById('notesStatus');
+  var printDiv = document.getElementById('notesPrint');
+
+  try { box.value = localStorage.getItem(KEY) || ''; } catch (e) {}
+
+  var t;
+  box.addEventListener('input', function () {
+    try {
+      localStorage.setItem(KEY, box.value);
+      if (status) {
+        status.textContent = 'Guardado.';
+        clearTimeout(t);
+        t = setTimeout(function () {
+          status.textContent = 'Se guardan automáticamente en este navegador.';
+        }, 1200);
+      }
+    } catch (e) {
+      if (status) status.textContent = 'No se pudo guardar (localStorage no disponible).';
+    }
+  });
+
+  // Sincroniza si se editan las notas en otra pestaña (p. ej. el índice).
+  window.addEventListener('storage', function (e) {
+    if (e.key === KEY) { box.value = e.newValue || ''; }
+  });
+
+  // Vuelca el texto a un div imprimible antes de imprimir.
+  window.addEventListener('beforeprint', function () {
+    if (printDiv) printDiv.textContent = box.value;
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "lesson-09/notice",
+	"version": "1.0.0",
+	"title": "Lesson 09 Notice",
+	"category": "text",
+	"icon": "info",
+	"description": "A static notice block built with @wordpress/scripts.",
+	"keywords": [ "notice", "callout", "lesson" ],
+	"textdomain": "lesson-09",
+	"attributes": {
+		"message": {
+			"type": "string",
+			"source": "html",
+			"selector": "p"
+		},
+		"tone": {
+			"type": "string",
+			"default": "info"
+		}
+	},
+	"supports": {
+		"html": false,
+		"color": {
+			"background": true,
+			"text": true
+		},
+		"spacing": {
+			"padding": true
+		}
+	},
+	"editorScript": "file:./index.js",
+	"editorStyle": "file:./index.css",
+	"style": "file:./style-index.css"
+}

@@ -1,0 +1,11 @@
+/**
+ * Lesson 09 — editor-only styles (editor.scss).
+ *
+ * Loaded only inside the block editor via "editorStyle" in block.json.
+ */
+.wp-block-lesson-09-notice {
+	.block-editor-rich-text__editable[data-is-placeholder-visible='true'] {
+		opacity: 0.6;
+		font-style: italic;
+	}
+}

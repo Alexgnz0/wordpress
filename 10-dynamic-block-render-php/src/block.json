@@ -1,0 +1,28 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "lesson-10/latest-books",
+	"version": "1.0.0",
+	"title": "Latest Books",
+	"category": "widgets",
+	"icon": "book",
+	"description": "Server-rendered list of the latest book posts.",
+	"keywords": [ "books", "latest", "dynamic", "lesson" ],
+	"textdomain": "lesson-10",
+	"attributes": {
+		"numberOfBooks": {
+			"type": "number",
+			"default": 3
+		},
+		"showDate": {
+			"type": "boolean",
+			"default": true
+		}
+	},
+	"supports": {
+		"html": false,
+		"align": [ "wide", "full" ]
+	},
+	"editorScript": "file:./index.js",
+	"render": "file:./render.php"
+}

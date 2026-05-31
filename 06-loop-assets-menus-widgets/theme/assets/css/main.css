@@ -1,0 +1,114 @@
+/*
+ * Front-end styles for the lesson 06 theme.
+ * Loaded with wp_enqueue_style() in functions.php — never hardcoded in markup.
+ */
+
+:root {
+	--ink: #1e1e1e;
+	--muted: #646970;
+	--line: #dcdcde;
+	--accent: #21759b;
+}
+
+* {
+	box-sizing: border-box;
+}
+
+body {
+	margin: 0;
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+	color: var(--ink);
+	line-height: 1.6;
+}
+
+.site-container {
+	max-width: 980px;
+	margin: 0 auto;
+	padding: 0 20px 64px;
+}
+
+.site-header {
+	border-bottom: 2px solid var(--accent);
+	padding: 20px 0;
+	margin-bottom: 28px;
+}
+
+.site-title {
+	margin: 0;
+	font-size: 24px;
+}
+
+.site-title a {
+	color: var(--ink);
+	text-decoration: none;
+}
+
+.nav-menu {
+	list-style: none;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 16px;
+	margin: 10px 0 0;
+	padding: 0;
+}
+
+.nav-menu a {
+	color: var(--accent);
+	text-decoration: none;
+}
+
+.site-columns {
+	display: flex;
+	gap: 32px;
+	align-items: flex-start;
+}
+
+.site-content {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+.site-sidebar {
+	flex: 0 0 260px;
+}
+
+.widget {
+	border: 1px solid var(--line);
+	border-radius: 6px;
+	padding: 14px 16px;
+	margin-bottom: 20px;
+}
+
+.widget-title {
+	margin: 0 0 8px;
+	font-size: 15px;
+}
+
+.entry-title {
+	font-size: 22px;
+	margin: 0 0 8px;
+}
+
+.hentry {
+	border-bottom: 1px solid var(--line);
+	padding-bottom: 24px;
+	margin-bottom: 24px;
+}
+
+.site-footer {
+	border-top: 1px solid var(--line);
+	padding-top: 16px;
+	color: var(--muted);
+	font-size: 13px;
+}
+
+@media (max-width: 720px) {
+	.site-columns {
+		flex-direction: column;
+	}
+
+	.site-sidebar {
+		flex-basis: auto;
+		width: 100%;
+	}
+}

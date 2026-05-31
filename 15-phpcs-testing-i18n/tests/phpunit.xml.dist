@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  PHPUnit configuration for lesson 15.
+  Run from the repo root:
+    ddev exec vendor/bin/phpunit -c 15-phpcs-testing-i18n/tests/phpunit.xml.dist
+-->
+<phpunit
+	bootstrap="bootstrap.php"
+	backupGlobals="false"
+	colors="true"
+	convertErrorsToExceptions="true"
+	convertNoticesToExceptions="true"
+	convertWarningsToExceptions="true"
+	failOnRisky="true"
+	failOnWarning="true"
+>
+	<testsuites>
+		<testsuite name="lesson-15">
+			<directory suffix="test.php">.</directory>
+		</testsuite>
+	</testsuites>
+</phpunit>

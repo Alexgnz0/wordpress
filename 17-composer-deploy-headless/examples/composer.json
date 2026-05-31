@@ -1,0 +1,47 @@
+{
+  "name": "acme/wp-site",
+  "type": "project",
+  "license": "MIT",
+  "description": "Composer-based WordPress (Bedrock-style) — ejemplo de la lección 17.",
+  "config": {
+    "optimize-autoloader": true,
+    "preferred-install": "dist",
+    "sort-packages": true,
+    "allow-plugins": {
+      "composer/installers": true,
+      "roots/wordpress-core-installer": true
+    }
+  },
+  "repositories": [
+    {
+      "type": "composer",
+      "url": "https://wpackagist.org",
+      "only": ["wpackagist-plugin/*", "wpackagist-theme/*"]
+    }
+  ],
+  "require": {
+    "php": ">=8.1",
+    "composer/installers": "^2.2",
+    "vlucas/phpdotenv": "^5.6",
+    "roots/wordpress": "^6.5",
+    "wpackagist-plugin/query-monitor": "^3.16",
+    "wpackagist-plugin/redis-cache": "^2.5",
+    "wpackagist-theme/twentytwentyfour": "^1.0"
+  },
+  "require-dev": {
+    "squizlabs/php_codesniffer": "^3.10",
+    "wp-coding-standards/wpcs": "^3.1"
+  },
+  "extra": {
+    "installer-paths": {
+      "web/app/mu-plugins/{$name}/": ["type:wordpress-muplugin"],
+      "web/app/plugins/{$name}/": ["type:wordpress-plugin"],
+      "web/app/themes/{$name}/": ["type:wordpress-theme"]
+    },
+    "wordpress-install-dir": "web/wp"
+  },
+  "scripts": {
+    "lint": "phpcs --standard=WordPress web/app/themes web/app/mu-plugins",
+    "lint:fix": "phpcbf --standard=WordPress web/app/themes web/app/mu-plugins"
+  }
+}

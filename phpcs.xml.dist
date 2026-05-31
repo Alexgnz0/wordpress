@@ -1,0 +1,51 @@
+<?xml version="1.0"?>
+<ruleset name="WP Learning">
+    <description>WordPress Coding Standards for the guided learning projects (NN-* folders).</description>
+
+    <!-- Scan only the lesson project folders, never WordPress core. -->
+    <file>.</file>
+
+    <exclude-pattern>/wp-admin/*</exclude-pattern>
+    <exclude-pattern>/wp-includes/*</exclude-pattern>
+    <exclude-pattern>/wp-content/themes/twenty*/*</exclude-pattern>
+    <exclude-pattern>/wp-*.php</exclude-pattern>
+    <exclude-pattern>/index.php</exclude-pattern>
+    <exclude-pattern>/xmlrpc.php</exclude-pattern>
+    <exclude-pattern>/vendor/*</exclude-pattern>
+    <exclude-pattern>/node_modules/*</exclude-pattern>
+    <exclude-pattern>*/build/*</exclude-pattern>
+
+    <!--
+        Lesson "examples/" hold heterogeneous, illustrative snippets (a Redis
+        object-cache drop-in, a Bedrock-style application.php config, raw REST
+        clients). They intentionally mirror upstream style, not WPCS, so they are
+        reference reading rather than lintable plugin code.
+    -->
+    <exclude-pattern>*/examples/*</exclude-pattern>
+
+    <!-- Show progress and sniff codes. -->
+    <arg value="ps"/>
+    <arg name="colors"/>
+    <arg name="extensions" value="php"/>
+    <arg name="parallel" value="8"/>
+
+    <!-- Main WordPress standard (style + best practices). -->
+    <rule ref="WordPress">
+        <!-- We use real text-domains per project, not a single global one. -->
+        <exclude name="WordPress.WP.I18n.MissingArgDomainDefault"/>
+        <!--
+            The capstone (and any modern Composer plugin) uses PSR-4 autoloading,
+            where class files are named after the class (e.g. BookReviewPostType.php).
+            That is intentional and conflicts with WPCS's class-*.php convention,
+            so we disable the file-naming sniff for these learning projects.
+        -->
+        <exclude name="WordPress.Files.FileName"/>
+    </rule>
+
+    <!-- PHP 8.x cross-version compatibility for plugins/themes. -->
+    <rule ref="PHPCompatibilityWP"/>
+    <config name="testVersion" value="8.1-"/>
+
+    <!-- Minimum supported WP version for deprecation sniffs. -->
+    <config name="minimum_wp_version" value="6.5"/>
+</ruleset>

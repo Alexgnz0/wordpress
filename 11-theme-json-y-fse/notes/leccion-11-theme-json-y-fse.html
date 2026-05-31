@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<!--
+  Manual de lección — WordPress guided course.
+  Lección 11 · theme.json, block themes y FSE.
+  Archivo autocontenido: CSS embebido inline (templates/notes.css verbatim).
+-->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>theme.json, block themes y FSE — WordPress de 0 a experto</title>
+<style>
+/*
+ * notes.css — Identidad visual WordPress para los manuales de lección.
+ * Se EMBEBE INLINE en cada NN-*/notes/leccion-NN-*.html (archivo autocontenido).
+ * Paleta: WordPress blue. Tipografía: system-ui. Print-friendly A4.
+ */
+
+:root {
+    --wp-blue: #21759b;
+    --wp-blue-strong: #0073aa;
+    --wp-blue-dark: #135e7c;
+    --ink: #1e1e1e;
+    --ink-soft: #3c434a;
+    --muted: #646970;
+    --line: #dcdcde;
+    --bg: #f0f0f1;
+    --card: #ffffff;
+    --code-bg: #1e1e1e;
+    --code-ink: #e6e6e6;
+    --analogy-bg: #eef6fa;
+    --analogy-border: #21759b;
+    --warn-bg: #fcf3e6;
+    --warn-border: #d98500;
+    --warn-ink: #8a5300;
+    --ok-bg: #edf7ed;
+    --ok-border: #46883b;
+    --radius: 6px;
+    --maxw: 880px;
+}
+
+* { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, Roboto,
+        "Helvetica Neue", Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.65;
+}
+
+.wrap {
+    max-width: var(--maxw);
+    margin: 0 auto;
+    padding: 0 24px 80px;
+}
+
+/* ---------- Header / Footer with WordPress "W" logo ---------- */
+
+.site-head {
+    background: linear-gradient(180deg, var(--wp-blue-strong), var(--wp-blue-dark));
+    color: #fff;
+    border-bottom: 4px solid var(--wp-blue-dark);
+}
+
+.site-head .wrap {
+    padding-top: 28px;
+    padding-bottom: 28px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+.wmark {
+    flex: 0 0 auto;
+    width: 56px;
+    height: 56px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 50%;
+}
+
+.wmark svg { width: 38px; height: 38px; display: block; }
+
+.head-meta { display: flex; flex-direction: column; gap: 4px; }
+
+.kicker {
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-size: 12px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.85);
+}
+
+.site-head h1 { margin: 0; font-size: 26px; line-height: 1.2; font-weight: 700; }
+
+.pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+
+.pill {
+    font-size: 12px;
+    background: rgba(255, 255, 255, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    color: #fff;
+    padding: 2px 10px;
+    border-radius: 999px;
+}
+
+.site-foot {
+    border-top: 1px solid var(--line);
+    background: #fff;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.site-foot .wrap {
+    padding: 18px 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    justify-content: center;
+}
+
+.site-foot .wmark {
+    width: 30px; height: 30px;
+    background: #f0f0f1;
+    border-color: var(--line);
+}
+
+.site-foot .wmark svg { width: 20px; height: 20px; }
+
+/* ---------- Content ---------- */
+
+main { background: transparent; }
+
+section.card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 22px 26px;
+    margin: 22px 0;
+    box-shadow: 0 1px 0 rgba(0, 0, 0, 0.02);
+}
+
+h2 {
+    font-size: 21px;
+    margin: 0 0 12px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--line);
+    color: var(--ink);
+}
+
+h2 .num {
+    color: var(--wp-blue);
+    font-variant-numeric: tabular-nums;
+    margin-right: 8px;
+}
+
+h3 { font-size: 17px; margin: 20px 0 8px; color: var(--ink-soft); }
+
+p { margin: 10px 0; }
+
+a { color: var(--wp-blue-strong); }
+
+ul, ol { margin: 10px 0; padding-left: 22px; }
+li { margin: 4px 0; }
+
+.lead { font-size: 17px; color: var(--ink-soft); }
+
+.objectives { list-style: none; padding-left: 0; }
+.objectives li { padding-left: 26px; position: relative; }
+.objectives li::before {
+    content: "";
+    position: absolute;
+    left: 4px; top: 9px;
+    width: 9px; height: 9px;
+    border-radius: 2px;
+    background: var(--wp-blue);
+}
+
+/* ---------- Callouts ---------- */
+
+.callout {
+    border-left: 4px solid var(--line);
+    border-radius: 0 var(--radius) var(--radius) 0;
+    padding: 14px 18px;
+    margin: 16px 0;
+    background: #fafafa;
+}
+
+.callout .label {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 6px;
+}
+
+.callout.analogy { background: var(--analogy-bg); border-left-color: var(--analogy-border); }
+.callout.analogy .label { color: var(--wp-blue-dark); }
+
+.callout.warn { background: var(--warn-bg); border-left-color: var(--warn-border); }
+.callout.warn .label { color: var(--warn-ink); }
+
+.callout.ok { background: var(--ok-bg); border-left-color: var(--ok-border); }
+.callout.ok .label { color: var(--ok-border); }
+
+/* ---------- Code ---------- */
+
+pre {
+    background: var(--code-bg);
+    color: var(--code-ink);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    overflow-x: auto;
+    font-size: 13.5px;
+    line-height: 1.55;
+    margin: 14px 0;
+    border: 1px solid #000;
+}
+
+pre code {
+    font-family: "SF Mono", "JetBrains Mono", "Fira Code", Menlo, Consolas, monospace;
+    background: none;
+    padding: 0;
+    color: inherit;
+    white-space: pre;
+}
+
+code {
+    font-family: "SF Mono", "JetBrains Mono", "Fira Code", Menlo, Consolas, monospace;
+    background: #eef1f3;
+    color: #0a4b66;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-size: 0.9em;
+}
+
+.code-label {
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin: 14px 0 -8px;
+}
+
+/* ---------- Tables ---------- */
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0;
+    font-size: 14.5px;
+}
+th, td { text-align: left; padding: 8px 12px; border: 1px solid var(--line); vertical-align: top; }
+th { background: #f6f7f7; font-weight: 600; }
+
+/* ---------- Glossary ---------- */
+
+.glossary dl { margin: 0; }
+.glossary dt { font-weight: 700; color: var(--wp-blue-dark); margin-top: 12px; }
+.glossary dd { margin: 2px 0 0; padding-left: 0; color: var(--ink-soft); }
+
+/* ---------- Exercises / challenge ---------- */
+
+.exercise {
+    border: 1px dashed var(--wp-blue);
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    margin: 14px 0;
+    background: #f7fbfd;
+}
+.exercise .label { color: var(--wp-blue-dark); font-weight: 700; }
+
+.challenge {
+    border: 1px solid var(--wp-blue-strong);
+    border-left-width: 5px;
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    margin: 16px 0;
+    background: #eef6fa;
+}
+.challenge .label { color: var(--wp-blue-dark); font-weight: 700; }
+
+/* ---------- Notes ---------- */
+
+.notes textarea {
+    width: 100%;
+    min-height: 180px;
+    resize: vertical;
+    font: inherit;
+    font-size: 14.5px;
+    line-height: 1.55;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: #fffef7;
+    color: var(--ink);
+}
+.notes textarea:focus { outline: 2px solid var(--wp-blue); border-color: var(--wp-blue); }
+.notes-status { font-size: 12px; color: var(--muted); margin-top: 6px; }
+.notes-print { display: none; }
+
+.toolbar { display: flex; gap: 10px; flex-wrap: wrap; margin: 8px 0 0; }
+.btn {
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+    border: 1px solid var(--wp-blue-strong);
+    background: var(--wp-blue-strong);
+    color: #fff;
+    padding: 7px 14px;
+    border-radius: 4px;
+}
+.btn.secondary { background: #fff; color: var(--wp-blue-strong); }
+.btn:hover { background: var(--wp-blue-dark); border-color: var(--wp-blue-dark); color: #fff; }
+
+.crumbs { font-size: 13px; margin: 18px 0 0; }
+.crumbs a { color: var(--wp-blue-strong); text-decoration: none; }
+.crumbs a:hover { text-decoration: underline; }
+
+/* ---------- Print ---------- */
+
+@media print {
+    @page { size: A4; margin: 16mm 14mm; }
+    body { background: #fff; font-size: 11.5pt; line-height: 1.5; }
+    .wrap { max-width: none; padding: 0; }
+    .site-head { background: #fff !important; color: #000; border-bottom: 2px solid var(--wp-blue); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .site-head .kicker, .site-head h1, .site-head .pill { color: #000; }
+    .wmark { background: #fff; border-color: var(--wp-blue); }
+    .wmark svg { filter: none; }
+    .pill { border-color: #999; }
+    section.card { box-shadow: none; border: 1px solid #bbb; break-inside: avoid; page-break-inside: avoid; }
+    h2 { break-after: avoid; page-break-after: avoid; }
+    pre { white-space: pre-wrap; word-wrap: break-word; border-color: #999; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .callout, .exercise, .challenge { break-inside: avoid; page-break-inside: avoid; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .toolbar, .notes-status { display: none !important; }
+    .notes textarea { display: none; }
+    .notes-print { display: block; border: 1px solid #999; border-radius: 6px; padding: 10px 12px; min-height: 40px; white-space: pre-wrap; }
+    .notes-lines { display: block; margin-top: 8px; }
+    .notes-lines span { display: block; border-bottom: 1px solid #bbb; height: 26px; }
+    a { color: #000; text-decoration: none; }
+    .page-break { break-before: page; page-break-before: always; }
+}
+</style>
+</head>
+<body>
+
+<header class="site-head">
+  <div class="wrap">
+    <span class="wmark" aria-hidden="true">
+      <svg viewBox="0 0 100 100" role="img" aria-label="WordPress">
+        <circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" stroke-width="6"/>
+        <path d="M26 36 L40 70 L50 44 L60 70 L74 36" fill="none" stroke="currentColor"
+              stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      </svg>
+    </span>
+    <div class="head-meta">
+      <span class="kicker">Fase 4 · Gutenberg / Block editor · Lección 11</span>
+      <h1>theme.json, block themes y FSE</h1>
+      <div class="pill-row">
+        <span class="pill">Proyecto: 11-theme-json-y-fse</span>
+        <span class="pill">Duración: ~75 min</span>
+        <span class="pill">Fase 4</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <p class="crumbs"><a href="../../index.html">&larr; Índice del curso</a></p>
+  <main>
+
+    <section class="card">
+      <h2><span class="num">11</span>Objetivos</h2>
+      <p class="lead">Entender <code>theme.json</code> como capa de <em>design tokens</em> centralizada y construir un <em>block theme</em> (FSE) mínimo cuyas plantillas son HTML con block markup en vez de PHP.</p>
+      <ul class="objectives">
+        <li>Modelar el diseño en <code>theme.json</code> (<code>settings</code>: color/typography/spacing/layout; <code>styles</code>; <em>presets</em>) y entender las CSS custom properties (<code>--wp--preset--*</code>) que genera.</li>
+        <li>Distinguir <strong>block theme</strong> de <strong>classic theme</strong>: carpeta <code>templates/</code> (<code>.html</code>) y <code>parts/</code> en lugar de <code>.php</code> y <code>functions.php</code> de plantilla.</li>
+        <li>Crear y activar un theme funcional: <code>style.css</code> (header), <code>theme.json</code>, <code>templates/index.html</code>, <code>templates/single.html</code>, <code>parts/header.html</code> y <code>parts/footer.html</code>; editarlo en el Site Editor.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Modelo mental</h2>
+      <p>En un <strong>classic theme</strong> (lecciones 05-06) la presentación se programa en PHP: <code>index.php</code>, <code>single.php</code>, The Loop a mano, <code>functions.php</code> para registrar menús, sidebars y encolar assets. La <em>template hierarchy</em> decide qué archivo <code>.php</code> resuelve cada URL. En un <strong>block theme</strong> (Full Site Editing) esa misma jerarquía se resuelve con archivos <code>.html</code> que contienen <em>block markup</em> (los comentarios <code>&lt;!-- wp:... --&gt;</code>), no PHP. La cabecera, el pie, el menú y hasta los comentarios son bloques. Y todo el diseño (colores, tipografías, spacing, anchos) se declara de forma declarativa en <code>theme.json</code>.</p>
+
+      <div class="callout analogy">
+        <span class="label">Analogía PHP / Laravel / Magento</span>
+        <p><code>theme.json</code> es tu <strong>design system / archivo de tokens</strong>: el <code>_variables.scss</code> de un theme de Magento o el <code>tailwind.config</code> de un proyecto Laravel, pero <em>nativo</em> y leído por el core. Defines la paleta y las escalas una sola vez y WordPress las propaga como CSS custom properties y como controles del editor. Las plantillas HTML son como tus <code>.phtml</code> / Blade, pero <strong>declarativas y editables visualmente</strong> en el Site Editor: en vez de tocar código para mover el header, lo arrastras. El <em>block theme</em> entero es la capa <code>view/frontend</code>, solo que el layout XML pasa a ser block markup.</p>
+      </div>
+
+      <h3>theme.json: settings y styles</h3>
+      <p><code>theme.json</code> tiene dos bloques clave. <code>settings</code> define <strong>qué se puede hacer</strong> (los <em>presets</em>: paleta, fontSizes, spacingSizes, layout, y qué controles habilitar). Cada preset se publica como CSS custom property con un nombre predecible: una entrada de paleta <code>{ "slug": "primary" }</code> genera <code>--wp--preset--color--primary</code>. <code>styles</code> define <strong>los valores por defecto</strong> del sitio (color de fondo, tipografía base, estilos de <code>elements</code> como links y headings, y de <code>blocks</code> concretos). Es importante: la <code>version</code> del esquema (aquí <code>3</code>) determina qué claves son válidas.</p>
+
+      <p class="code-label">JSON · theme.json (extracto)</p>
+<pre><code>{
+  "$schema": "https://schemas.wp.org/trunk/theme.json",
+  "version": 3,
+  "settings": {
+    "appearanceTools": true,
+    "layout": { "contentSize": "660px", "wideSize": "1100px" },
+    "color": {
+      "defaultPalette": false,
+      "palette": [
+        { "slug": "primary", "color": "#0073aa", "name": "Primary" },
+        { "slug": "contrast", "color": "#1e1e1e", "name": "Contrast" }
+      ]
+    },
+    "typography": {
+      "fluid": true,
+      "fontSizes": [
+        { "slug": "large", "size": "clamp(1.5rem, 1.2rem + 1vw, 2rem)", "name": "Large" }
+      ]
+    }
+  },
+  "styles": {
+    "color": { "text": "var(--wp--preset--color--contrast)" },
+    "elements": {
+      "link": { "color": { "text": "var(--wp--preset--color--primary)" } }
+    }
+  }
+}</code></pre>
+
+      <h3>style.css: solo el header</h3>
+      <p>En un block theme <code>style.css</code> casi no lleva CSS: su trabajo es el <strong>header de metadatos</strong> que registra el theme. Las reglas visuales viven en <code>theme.json</code>. Esto sorprende viniendo de un classic theme, donde <code>style.css</code> era el stylesheet principal.</p>
+
+      <p class="code-label">CSS · style.css (header)</p>
+<pre><code>/*
+Theme Name:        Lesson 11 Block Theme
+Author:            WordPress guided course
+Description:       A minimal block theme (FSE) for lesson 11.
+Requires at least: 6.5
+Requires PHP:      8.1
+Version:           1.0.0
+License:           GNU General Public License v2 or later
+Text Domain:       lesson-11
+*/</code></pre>
+
+      <h3>Plantillas y template parts (block markup)</h3>
+      <p>Las plantillas viven en <code>templates/*.html</code> y siguen la misma <em>template hierarchy</em> que un classic theme (<code>index.html</code>, <code>single.html</code>, <code>archive.html</code>, etc.). Las piezas reutilizables van en <code>parts/*.html</code> e incluyen vía el bloque <code>core/template-part</code>. El Loop ya no se escribe a mano: lo aporta el bloque <code>core/query</code> + <code>core/post-template</code>.</p>
+
+      <p class="code-label">HTML · templates/index.html (extracto)</p>
+<pre><code>&lt;!-- wp:template-part {"slug":"header","tagName":"header","area":"header"} /--&gt;
+
+&lt;!-- wp:group {"tagName":"main","layout":{"type":"constrained"}} --&gt;
+&lt;main class="wp-block-group"&gt;
+  &lt;!-- wp:query {"queryId":1,"query":{"perPage":10,"postType":"post","inherit":true}} --&gt;
+  &lt;div class="wp-block-query"&gt;
+    &lt;!-- wp:post-template --&gt;
+      &lt;!-- wp:post-title {"isLink":true} /--&gt;
+      &lt;!-- wp:post-excerpt /--&gt;
+    &lt;!-- /wp:post-template --&gt;
+  &lt;/div&gt;
+  &lt;!-- /wp:query --&gt;
+&lt;/main&gt;
+&lt;!-- /wp:group --&gt;
+
+&lt;!-- wp:template-part {"slug":"footer","tagName":"footer","area":"footer"} /--&gt;</code></pre>
+
+      <p class="code-label">HTML · parts/header.html (extracto)</p>
+<pre><code>&lt;!-- wp:group {"tagName":"header","layout":{"type":"constrained"}} --&gt;
+&lt;header class="wp-block-group"&gt;
+  &lt;!-- wp:group {"layout":{"type":"flex","justifyContent":"space-between"}} --&gt;
+  &lt;div class="wp-block-group"&gt;
+    &lt;!-- wp:site-title /--&gt;
+    &lt;!-- wp:navigation {"layout":{"type":"flex"}} /--&gt;
+  &lt;/div&gt;
+  &lt;!-- /wp:group --&gt;
+&lt;/header&gt;
+&lt;!-- /wp:group --&gt;</code></pre>
+    </section>
+
+    <section class="card">
+      <h2>Práctica guiada</h2>
+      <p>Pasos para activar y editar el block theme en el WP local:</p>
+      <ol>
+        <li>Enlaza el theme dentro de <code>wp-content/themes/</code> (no en <code>plugins/</code>): <code>ln -s "$(pwd)/11-theme-json-y-fse" wp-content/themes/lesson-11</code>.</li>
+        <li>Actívalo: <code>ddev wp theme activate lesson-11</code>. No hay paso de build: un block theme no necesita <code>npm</code>.</li>
+        <li>Visita <code>https://wordpress.test</code>: la home usa <code>templates/index.html</code> y una entrada individual usa <code>templates/single.html</code>.</li>
+        <li>Abre <em>Appearance &rarr; Editor</em> (Site Editor): edita visualmente <code>templates/</code> y <code>parts/</code>, y verás tus presets de <code>theme.json</code> en los controles de color/tipografía.</li>
+        <li>Inspecciona el HTML del frontend y busca las custom properties (<code>--wp--preset--color--primary: #0073aa;</code>) que generó <code>theme.json</code>.</li>
+      </ol>
+
+      <div class="callout warn">
+        <span class="label">Error común</span>
+        <p><strong>Síntoma:</strong> el theme aparece pero WordPress lo trata como classic theme (no aparece el Site Editor en <em>Appearance</em>, solo el Customizer) o los colores de <code>theme.json</code> no se aplican.<br>
+           <strong>Causa raíz:</strong> falta <code>templates/index.html</code>. Lo que convierte un directorio en <em>block theme</em> no es <code>theme.json</code>, sino la presencia de <code>templates/index.html</code>; sin ese archivo WordPress cae al modo classic e ignora gran parte del FSE. Una causa secundaria es una <code>version</code> de <code>theme.json</code> incorrecta o claves de una versión que no corresponde al esquema, lo que invalida silenciosamente parte del JSON.<br>
+           <strong>Arreglo:</strong> asegúrate de que existe <code>templates/index.html</code> con block markup válido y de que <code>theme.json</code> declara la <code>version</code> correcta (3 en WP 6.6+). Si editaste <code>theme.json</code> y no ves cambios, recuerda que WordPress lo cachea: cambia de theme y vuelve, o limpia con <code>ddev wp cache flush</code>.</p>
+      </div>
+
+      <div class="callout ok">
+        <span class="label">Verifícalo</span>
+        <p>Con <code>ddev wp theme list</code> el theme <code>lesson-11</code> debe figurar como <code>active</code> sin warnings. Para confirmar que <code>theme.json</code> se procesó, abre la home y busca en el <code>&lt;head&gt;</code> el bloque <code>&lt;style id="global-styles-inline-css"&gt;</code>: contendrá las variables <code>--wp--preset--color--primary</code>, <code>--wp--preset--font-size--large</code>, etc. derivadas de tus presets.</p>
+      </div>
+    </section>
+
+    <section class="card glossary">
+      <h2>Mini-glosario</h2>
+      <dl>
+        <dt>theme.json</dt><dd>Archivo declarativo de configuración del theme. <code>settings</code> define presets y qué controles habilitar; <code>styles</code> define valores por defecto. Es la capa de design tokens.</dd>
+        <dt>FSE (Full Site Editing)</dt><dd>Modelo en el que todo el sitio (cabecera, pie, plantillas) se edita con bloques en el Site Editor, no con PHP. Lo habilita un block theme.</dd>
+        <dt>block theme</dt><dd>Theme cuyas plantillas son <code>.html</code> con block markup. Mínimo: <code>style.css</code> + <code>theme.json</code> + <code>templates/index.html</code>.</dd>
+        <dt>template part</dt><dd>Pieza reutilizable de plantilla (<code>parts/header.html</code>, <code>parts/footer.html</code>) incluida con el bloque <code>core/template-part</code>. Equivale a <code>get_template_part()</code> del classic theme.</dd>
+        <dt>preset</dt><dd>Valor reutilizable definido en <code>settings</code> (color, fontSize, spacing). WordPress lo expone como CSS custom property <code>--wp--preset--&lt;tipo&gt;--&lt;slug&gt;</code> y como opción en el editor.</dd>
+        <dt>Site Editor</dt><dd>Editor visual de todo el sitio (<em>Appearance &rarr; Editor</em>). Permite modificar plantillas, parts y estilos globales sin tocar archivos.</dd>
+      </dl>
+    </section>
+
+    <section class="card">
+      <h2>Ejercicios</h2>
+      <div class="exercise">
+        <span class="label">Ejercicio 1</span>
+        <p>Añade un color <code>accent</code> a la <code>palette</code> de <code>theme.json</code> y un <code>fontSize</code> nuevo. Recarga la home y confirma en el <code>&lt;head&gt;</code> que aparecen <code>--wp--preset--color--accent</code> y el nuevo <code>--wp--preset--font-size--*</code>. Úsalos en un bloque desde el editor.</p>
+      </div>
+      <div class="exercise">
+        <span class="label">Ejercicio 2</span>
+        <p>Crea <code>templates/page.html</code> (basado en <code>single.html</code> pero sin el bloque de comentarios). Crea una página en wp-admin y verifica que WordPress resuelve la <em>template hierarchy</em> usando tu nueva plantilla en lugar de <code>index.html</code>.</p>
+      </div>
+      <div class="challenge">
+        <span class="label">Reto</span>
+        <p>Define un <em>section style</em> o variación con <code>styles.blocks</code> para <code>core/post-title</code> (por ejemplo un color y peso distintos) y añade un <code>styles.elements.button</code> con su estado <code>:hover</code>. Comprueba que el cambio se aplica globalmente sin escribir CSS en <code>style.css</code> y que es editable desde <em>Estilos globales</em> en el Site Editor.</p>
+      </div>
+    </section>
+
+    <section class="card notes">
+      <h2>Mis notas</h2>
+      <p class="notes-status" id="notesStatus">Se guardan automáticamente en este navegador.</p>
+      <textarea id="noteBox" data-note-id="11" placeholder="Tus notas de esta lección..."></textarea>
+      <div class="toolbar">
+        <button class="btn secondary" type="button" onclick="window.print()">Imprimir / PDF</button>
+      </div>
+      <div class="notes-print" id="notesPrint"></div>
+      <div class="notes-lines" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span><span></span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Recap y qué sigue</h2>
+      <p><strong>Recap:</strong> un <em>block theme</em> traslada la presentación de PHP a HTML con block markup (<code>templates/</code> y <code>parts/</code>) y centraliza el diseño en <code>theme.json</code>, que actúa como capa de design tokens y genera CSS custom properties (<code>--wp--preset--*</code>). Lo que activa el FSE es la presencia de <code>templates/index.html</code>; <code>style.css</code> solo aporta el header. Todo se edita visualmente en el Site Editor.</p>
+      <p><strong>Qué sigue:</strong> cierras la Fase 4 (Gutenberg). En la Fase 5 pasas a datos y APIs: la lección 12 (<code>12-rest-api-endpoints</code>) consume y crea endpoints REST custom (<code>register_rest_route</code>, <code>/wp-json/...</code>), el puente hacia integraciones y headless.</p>
+    </section>
+
+  </main>
+</div>
+
+<footer class="site-foot">
+  <span class="wmark" aria-hidden="true">
+    <svg viewBox="0 0 100 100" role="img" aria-label="WordPress">
+      <circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" stroke-width="6"/>
+      <path d="M26 36 L40 70 L50 44 L60 70 L74 36" fill="none" stroke="currentColor"
+            stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    </svg>
+  </span>
+  <span>WordPress de 0 a experto · Lección 11 — theme.json, block themes y FSE</span>
+</footer>
+
+<script>
+(function () {
+  var box = document.getElementById('noteBox');
+  if (!box) return;
+  var N = box.getAttribute('data-note-id');
+  var KEY = 'wpCourse:note:' + N;
+  var status = document.getElementById('notesStatus');
+  var printDiv = document.getElementById('notesPrint');
+
+  try { box.value = localStorage.getItem(KEY) || ''; } catch (e) {}
+
+  var t;
+  box.addEventListener('input', function () {
+    try {
+      localStorage.setItem(KEY, box.value);
+      if (status) {
+        status.textContent = 'Guardado.';
+        clearTimeout(t);
+        t = setTimeout(function () {
+          status.textContent = 'Se guardan automáticamente en este navegador.';
+        }, 1200);
+      }
+    } catch (e) {
+      if (status) status.textContent = 'No se pudo guardar (localStorage no disponible).';
+    }
+  });
+
+  window.addEventListener('storage', function (e) {
+    if (e.key === KEY) { box.value = e.newValue || ''; }
+  });
+
+  window.addEventListener('beforeprint', function () {
+    if (printDiv) printDiv.textContent = box.value;
+  });
+})();
+</script>
+</body>
+</html>

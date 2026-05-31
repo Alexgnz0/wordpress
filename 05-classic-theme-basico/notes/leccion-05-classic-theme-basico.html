@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<!--
+  Manual de lección 05 — WordPress guided course. Autocontenido (CSS inline).
+-->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Un classic theme desde cero: template hierarchy — WordPress de 0 a experto</title>
+<style>
+/*
+ * notes.css — Identidad visual WordPress para los manuales de lección.
+ * Se EMBEBE INLINE en cada NN-*/notes/leccion-NN-*.html (archivo autocontenido).
+ * Paleta: WordPress blue. Tipografía: system-ui. Print-friendly A4.
+ */
+
+:root {
+    --wp-blue: #21759b;
+    --wp-blue-strong: #0073aa;
+    --wp-blue-dark: #135e7c;
+    --ink: #1e1e1e;
+    --ink-soft: #3c434a;
+    --muted: #646970;
+    --line: #dcdcde;
+    --bg: #f0f0f1;
+    --card: #ffffff;
+    --code-bg: #1e1e1e;
+    --code-ink: #e6e6e6;
+    --analogy-bg: #eef6fa;
+    --analogy-border: #21759b;
+    --warn-bg: #fcf3e6;
+    --warn-border: #d98500;
+    --warn-ink: #8a5300;
+    --ok-bg: #edf7ed;
+    --ok-border: #46883b;
+    --radius: 6px;
+    --maxw: 880px;
+}
+
+* { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, Roboto,
+        "Helvetica Neue", Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.65;
+}
+
+.wrap {
+    max-width: var(--maxw);
+    margin: 0 auto;
+    padding: 0 24px 80px;
+}
+
+/* ---------- Header / Footer with WordPress "W" logo ---------- */
+
+.site-head {
+    background: linear-gradient(180deg, var(--wp-blue-strong), var(--wp-blue-dark));
+    color: #fff;
+    border-bottom: 4px solid var(--wp-blue-dark);
+}
+
+.site-head .wrap {
+    padding-top: 28px;
+    padding-bottom: 28px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+.wmark {
+    flex: 0 0 auto;
+    width: 56px;
+    height: 56px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 50%;
+}
+
+.wmark svg { width: 38px; height: 38px; display: block; }
+
+.head-meta { display: flex; flex-direction: column; gap: 4px; }
+
+.kicker {
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-size: 12px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.85);
+}
+
+.site-head h1 { margin: 0; font-size: 26px; line-height: 1.2; font-weight: 700; }
+
+.pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+
+.pill {
+    font-size: 12px;
+    background: rgba(255, 255, 255, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    color: #fff;
+    padding: 2px 10px;
+    border-radius: 999px;
+}
+
+.site-foot {
+    border-top: 1px solid var(--line);
+    background: #fff;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.site-foot .wrap {
+    padding: 18px 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    justify-content: center;
+}
+
+.site-foot .wmark {
+    width: 30px; height: 30px;
+    background: #f0f0f1;
+    border-color: var(--line);
+}
+
+.site-foot .wmark svg { width: 20px; height: 20px; }
+
+/* ---------- Content ---------- */
+
+main { background: transparent; }
+
+section.card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 22px 26px;
+    margin: 22px 0;
+    box-shadow: 0 1px 0 rgba(0, 0, 0, 0.02);
+}
+
+h2 {
+    font-size: 21px;
+    margin: 0 0 12px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--line);
+    color: var(--ink);
+}
+
+h2 .num {
+    color: var(--wp-blue);
+    font-variant-numeric: tabular-nums;
+    margin-right: 8px;
+}
+
+h3 { font-size: 17px; margin: 20px 0 8px; color: var(--ink-soft); }
+
+p { margin: 10px 0; }
+
+a { color: var(--wp-blue-strong); }
+
+ul, ol { margin: 10px 0; padding-left: 22px; }
+li { margin: 4px 0; }
+
+.lead { font-size: 17px; color: var(--ink-soft); }
+
+.objectives { list-style: none; padding-left: 0; }
+.objectives li { padding-left: 26px; position: relative; }
+.objectives li::before {
+    content: "";
+    position: absolute;
+    left: 4px; top: 9px;
+    width: 9px; height: 9px;
+    border-radius: 2px;
+    background: var(--wp-blue);
+}
+
+/* ---------- Callouts ---------- */
+
+.callout {
+    border-left: 4px solid var(--line);
+    border-radius: 0 var(--radius) var(--radius) 0;
+    padding: 14px 18px;
+    margin: 16px 0;
+    background: #fafafa;
+}
+
+.callout .label {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 6px;
+}
+
+.callout.analogy { background: var(--analogy-bg); border-left-color: var(--analogy-border); }
+.callout.analogy .label { color: var(--wp-blue-dark); }
+
+.callout.warn { background: var(--warn-bg); border-left-color: var(--warn-border); }
+.callout.warn .label { color: var(--warn-ink); }
+
+.callout.ok { background: var(--ok-bg); border-left-color: var(--ok-border); }
+.callout.ok .label { color: var(--ok-border); }
+
+/* ---------- Code ---------- */
+
+pre {
+    background: var(--code-bg);
+    color: var(--code-ink);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    overflow-x: auto;
+    font-size: 13.5px;
+    line-height: 1.55;
+    margin: 14px 0;
+    border: 1px solid #000;
+}
+
+pre code {
+    font-family: "SF Mono", "JetBrains Mono", "Fira Code", Menlo, Consolas, monospace;
+    background: none;
+    padding: 0;
+    color: inherit;
+    white-space: pre;
+}
+
+code {
+    font-family: "SF Mono", "JetBrains Mono", "Fira Code", Menlo, Consolas, monospace;
+    background: #eef1f3;
+    color: #0a4b66;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-size: 0.9em;
+}
+
+.code-label {
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin: 14px 0 -8px;
+}
+
+/* ---------- Tables ---------- */
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0;
+    font-size: 14.5px;
+}
+th, td { text-align: left; padding: 8px 12px; border: 1px solid var(--line); vertical-align: top; }
+th { background: #f6f7f7; font-weight: 600; }
+
+/* ---------- Glossary ---------- */
+
+.glossary dl { margin: 0; }
+.glossary dt { font-weight: 700; color: var(--wp-blue-dark); margin-top: 12px; }
+.glossary dd { margin: 2px 0 0; padding-left: 0; color: var(--ink-soft); }
+
+/* ---------- Exercises / challenge ---------- */
+
+.exercise {
+    border: 1px dashed var(--wp-blue);
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    margin: 14px 0;
+    background: #f7fbfd;
+}
+.exercise .label { color: var(--wp-blue-dark); font-weight: 700; }
+
+.challenge {
+    border: 1px solid var(--wp-blue-strong);
+    border-left-width: 5px;
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    margin: 16px 0;
+    background: #eef6fa;
+}
+.challenge .label { color: var(--wp-blue-dark); font-weight: 700; }
+
+/* ---------- Notes ---------- */
+
+.notes textarea {
+    width: 100%;
+    min-height: 180px;
+    resize: vertical;
+    font: inherit;
+    font-size: 14.5px;
+    line-height: 1.55;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: #fffef7;
+    color: var(--ink);
+}
+.notes textarea:focus { outline: 2px solid var(--wp-blue); border-color: var(--wp-blue); }
+.notes-status { font-size: 12px; color: var(--muted); margin-top: 6px; }
+.notes-print { display: none; }
+
+.toolbar { display: flex; gap: 10px; flex-wrap: wrap; margin: 8px 0 0; }
+.btn {
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+    border: 1px solid var(--wp-blue-strong);
+    background: var(--wp-blue-strong);
+    color: #fff;
+    padding: 7px 14px;
+    border-radius: 4px;
+}
+.btn.secondary { background: #fff; color: var(--wp-blue-strong); }
+.btn:hover { background: var(--wp-blue-dark); border-color: var(--wp-blue-dark); color: #fff; }
+
+.crumbs { font-size: 13px; margin: 18px 0 0; }
+.crumbs a { color: var(--wp-blue-strong); text-decoration: none; }
+.crumbs a:hover { text-decoration: underline; }
+
+/* ---------- Print ---------- */
+
+@media print {
+    @page { size: A4; margin: 16mm 14mm; }
+    body { background: #fff; font-size: 11.5pt; line-height: 1.5; }
+    .wrap { max-width: none; padding: 0; }
+    .site-head { background: #fff !important; color: #000; border-bottom: 2px solid var(--wp-blue); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .site-head .kicker, .site-head h1, .site-head .pill { color: #000; }
+    .wmark { background: #fff; border-color: var(--wp-blue); }
+    .wmark svg { filter: none; }
+    .pill { border-color: #999; }
+    section.card { box-shadow: none; border: 1px solid #bbb; break-inside: avoid; page-break-inside: avoid; }
+    h2 { break-after: avoid; page-break-after: avoid; }
+    pre { white-space: pre-wrap; word-wrap: break-word; border-color: #999; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .callout, .exercise, .challenge { break-inside: avoid; page-break-inside: avoid; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .toolbar, .notes-status { display: none !important; }
+    .notes textarea { display: none; }
+    .notes-print { display: block; border: 1px solid #999; border-radius: 6px; padding: 10px 12px; min-height: 40px; white-space: pre-wrap; }
+    .notes-lines { display: block; margin-top: 8px; }
+    .notes-lines span { display: block; border-bottom: 1px solid #bbb; height: 26px; }
+    a { color: #000; text-decoration: none; }
+    .page-break { break-before: page; page-break-before: always; }
+}
+</style>
+</head>
+<body>
+
+<header class="site-head">
+  <div class="wrap">
+    <span class="wmark" aria-hidden="true">
+      <svg viewBox="0 0 100 100" role="img" aria-label="WordPress">
+        <circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" stroke-width="6"/>
+        <path d="M26 36 L40 70 L50 44 L60 70 L74 36" fill="none" stroke="currentColor"
+              stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      </svg>
+    </span>
+    <div class="head-meta">
+      <span class="kicker">Fase 2 · Temas clásicos · Lección 05</span>
+      <h1>Un classic theme desde cero: template hierarchy</h1>
+      <div class="pill-row">
+        <span class="pill">Proyecto: 05-classic-theme-basico</span>
+        <span class="pill">Duración: ~60 min</span>
+        <span class="pill">Nivel: Fase 2</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <p class="crumbs"><a href="../../index.html">&larr; Índice del curso</a></p>
+  <main>
+
+    <section class="card">
+      <h2><span class="num">05</span>Objetivos</h2>
+      <p class="lead">Construir un <em>classic theme</em> funcional desde cero y entender cómo WordPress decide qué plantilla renderiza cada URL (la <em>template hierarchy</em>).</p>
+      <ul class="objectives">
+        <li>Crear la estructura mínima de un classic theme: <code>style.css</code> con el header de tema, <code>index.php</code> y <code>functions.php</code>.</li>
+        <li>Leer la <em>template hierarchy</em> como un sistema de resolución de la plantilla más específica a la más general.</li>
+        <li>Usar <code>get_header()</code>, <code>get_footer()</code> y <code>get_template_part()</code> para componer plantillas a partir de partials.</li>
+        <li>Tratar <code>functions.php</code> como el bootstrap del tema: <code>after_setup_theme</code> + <code>add_theme_support</code>.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Modelo mental</h2>
+      <p>En WordPress, la capa de presentación es el <strong>theme</strong>: un conjunto de ficheros PHP que reciben la <em>query</em> ya resuelta (el <code>WP_Query</code> principal) y deben imprimir HTML. No hay router ni controllers explícitos en esta capa: WordPress resuelve la request, llena la query principal y luego elige <strong>qué fichero del tema</strong> ejecutar según el tipo de contenido. Esa elección es la <em>template hierarchy</em>.</p>
+
+      <div class="callout analogy">
+        <span class="label">Analogía PHP / Laravel / Magento</span>
+        <p>La <em>template hierarchy</em> es como los <strong>handles de layout de Magento 2</strong> (<code>catalog_product_view</code>, <code>default</code>...): WordPress va de lo más específico a lo más genérico hasta encontrar un fichero que exista, igual que Magento mezcla handles del más específico al fallback. El theme es la capa <code>view/frontend</code>; <code>get_template_part()</code> equivale a incluir un <code>.phtml</code> reutilizable, y <code>functions.php</code> hace de <em>service provider</em>/bootstrap del módulo de presentación.</p>
+      </div>
+
+      <h3>Estructura mínima y resolución de plantillas</h3>
+      <p>Un theme necesita solo dos ficheros para ser válido: <code>style.css</code> (con el header de tema, del que WordPress lee el <code>Theme Name</code>) e <code>index.php</code> (la plantilla fallback obligatoria). <code>functions.php</code> es opcional pero es donde declaras capacidades del tema. A partir de ahí, WordPress busca la plantilla más específica para cada contexto y cae a <code>index.php</code> si no la encuentra:</p>
+
+      <p class="code-label">Template hierarchy (resumen)</p>
+<pre><code>single post   -&gt; single.php   -&gt; singular.php -&gt; index.php
+page          -&gt; page.php     -&gt; singular.php -&gt; index.php
+post archive  -&gt; archive.php  -&gt; index.php
+blog home     -&gt; home.php     -&gt; index.php
+front page    -&gt; front-page.php -&gt; home.php / page.php
+search        -&gt; search.php   -&gt; index.php
+not found     -&gt; 404.php      -&gt; index.php</code></pre>
+
+      <p class="code-label">style.css (solo el header relevante)</p>
+<pre><code>/*
+Theme Name:        Lesson 05 — Classic Theme Basics
+Description:        A minimal classic theme to learn the template hierarchy.
+Version:           1.0.0
+Requires at least: 6.5
+Requires PHP:      8.1
+Text Domain:       lesson-05
+*/</code></pre>
+
+      <p class="code-label">functions.php (bootstrap del tema)</p>
+<pre><code>declare( strict_types=1 );
+
+namespace Lesson05;
+
+if ( ! defined( 'ABSPATH' ) ) {
+    exit;
+}
+
+/**
+ * Register core theme features on after_setup_theme.
+ */
+function setup(): void {
+    add_theme_support( 'title-tag' );
+    add_theme_support( 'post-thumbnails' );
+    add_theme_support(
+        'html5',
+        array( 'search-form', 'comment-form', 'comment-list', 'caption', 'style', 'script' )
+    );
+    load_theme_textdomain( 'lesson-05', get_template_directory() . '/languages' );
+}
+add_action( 'after_setup_theme', __NAMESPACE__ . '\\setup' );</code></pre>
+
+      <h3>Componer con partials</h3>
+      <p>Cada plantilla suele abrir con <code>get_header()</code> y cerrar con <code>get_footer()</code>; estos cargan <code>header.php</code> y <code>footer.php</code>. Para trozos reutilizables se usa <code>get_template_part( 'template-parts/content', 'single' )</code>, que busca <code>content-single.php</code> y cae a <code>content.php</code>. <code>header.php</code> debe llamar a <code>wp_head()</code> antes de <code>&lt;/head&gt;</code> y <code>footer.php</code> a <code>wp_footer()</code> antes de <code>&lt;/body&gt;</code>: son los puntos de inyección de WordPress y plugins.</p>
+
+      <p class="code-label">single.php (The Loop sobre un único post)</p>
+<pre><code>get_header();
+
+while ( have_posts() ) :
+    the_post();
+    ?&gt;
+    &lt;article id="post-&lt;?php the_ID(); ?&gt;" &lt;?php post_class(); ?&gt;&gt;
+        &lt;h1 class="entry-title"&gt;&lt;?php the_title(); ?&gt;&lt;/h1&gt;
+        &lt;div class="entry-content"&gt;&lt;?php the_content(); ?&gt;&lt;/div&gt;
+    &lt;/article&gt;
+    &lt;?php
+endwhile;
+
+get_footer();</code></pre>
+    </section>
+
+    <section class="card">
+      <h2>Práctica guiada</h2>
+      <p>Construye el theme paso a paso dentro de <code>05-classic-theme-basico/theme/</code>: (1) crea <code>style.css</code> con el header y un <code>index.php</code> con The Loop; (2) añade <code>functions.php</code> con <code>after_setup_theme</code> y los <code>add_theme_support</code>; (3) extrae <code>header.php</code>/<code>footer.php</code> y llámalos con <code>get_header()</code>/<code>get_footer()</code>; (4) añade <code>single.php</code>, <code>page.php</code> y <code>404.php</code> y comprueba que cada URL usa su plantilla. Enlaza con un symlink y actívalo con <code>ddev wp theme activate lesson-05</code>.</p>
+
+      <div class="callout warn">
+        <span class="label">Error común</span>
+        <p><strong>Síntoma:</strong> el tema no aparece en <em>Apariencia &gt; Temas</em>, o aparece sin nombre / con un aviso de «stylesheet missing».<br>
+           <strong>Causa raíz:</strong> WordPress identifica un tema por el <strong>header de comentario en <code>style.css</code></strong>; si falta el fichero o el campo <code>Theme Name</code>, no lo registra. Falta también <code>index.php</code> (plantilla obligatoria) provoca el aviso de stylesheet/template ausente.<br>
+           <strong>Arreglo:</strong> asegura un <code>style.css</code> con al menos <code>Theme Name:</code> en el bloque de comentario y un <code>index.php</code> en la raíz del tema. El header NO se lee de ningún otro fichero.</p>
+      </div>
+
+      <div class="callout ok">
+        <span class="label">Verifícalo</span>
+        <p>Enlaza y activa: <code>ln -s "$(pwd)/05-classic-theme-basico/theme" wp-content/themes/lesson-05 &amp;&amp; ddev wp theme activate lesson-05</code>. Comprueba que un post abre con <code>single.php</code>, una page con <code>page.php</code> y una URL inexistente con <code>404.php</code>. Para ver qué plantilla se resolvió, instala <em>Query Monitor</em> o añade temporalmente <code>add_filter( 'template_include', fn( $t ) =&gt; ( error_log( $t ) ?: $t ) );</code> en <code>functions.php</code>.</p>
+      </div>
+    </section>
+
+    <section class="card glossary">
+      <h2>Mini-glosario</h2>
+      <dl>
+        <dt>Template hierarchy</dt><dd>Algoritmo por el que WordPress elige el fichero de plantilla del tema según el tipo de contenido de la query, de lo más específico (p. ej. <code>single-product.php</code>) al fallback <code>index.php</code>.</dd>
+        <dt>Theme header</dt><dd>Bloque de comentario en <code>style.css</code> con metadatos (<code>Theme Name</code>, <code>Version</code>, <code>Text Domain</code>...) que WordPress lee para registrar el tema.</dd>
+        <dt>Template part</dt><dd>Fragmento reutilizable de plantilla cargado con <code>get_template_part()</code>; admite un <em>slug</em> y un <em>name</em> para variantes con fallback.</dd>
+        <dt>add_theme_support</dt><dd>Función que activa capacidades del tema (<code>title-tag</code>, <code>post-thumbnails</code>, <code>html5</code>...); se llama en el hook <code>after_setup_theme</code>.</dd>
+      </dl>
+    </section>
+
+    <section class="card">
+      <h2>Ejercicios</h2>
+      <div class="exercise">
+        <span class="label">Ejercicio 1</span>
+        <p>Añade un <code>archive.php</code> que muestre el título del archivo con <code>the_archive_title()</code> sobre The Loop. Crea un par de posts y verifica que la URL de archivo de fecha (p. ej. <code>/2026/05/</code>) usa <code>archive.php</code> en lugar de <code>index.php</code>.</p>
+      </div>
+      <div class="exercise">
+        <span class="label">Ejercicio 2</span>
+        <p>Extrae el bloque <code>&lt;article&gt;</code> de <code>index.php</code> a un partial <code>template-parts/content.php</code> y cárgalo con <code>get_template_part( 'template-parts/content' )</code>. Comprueba que la home sigue renderizando igual.</p>
+      </div>
+      <div class="challenge">
+        <span class="label">Reto</span>
+        <p>Crea <code>front-page.php</code> y <code>home.php</code> y configura en <em>Ajustes &gt; Lectura</em> una «página estática» como portada y otra como página de entradas. Demuestra con <code>error_log( get_page_template_slug() )</code> o Query Monitor qué plantilla resuelve cada una y explica por qué <code>front-page.php</code> gana a <code>home.php</code> y a <code>page.php</code> en la portada.</p>
+      </div>
+    </section>
+
+    <section class="card notes">
+      <h2>Mis notas</h2>
+      <p class="notes-status" id="notesStatus">Se guardan automáticamente en este navegador.</p>
+      <textarea id="noteBox" data-note-id="5" placeholder="Tus notas de esta lección…"></textarea>
+      <div class="toolbar">
+        <button class="btn secondary" type="button" onclick="window.print()">Imprimir / PDF</button>
+      </div>
+      <div class="notes-print" id="notesPrint"></div>
+      <div class="notes-lines" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span><span></span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Recap y qué sigue</h2>
+      <p>Un classic theme es la capa de presentación: <code>style.css</code> (header obligatorio) + <code>index.php</code> (fallback) lo hacen válido, y <code>functions.php</code> es su bootstrap (<code>after_setup_theme</code> + <code>add_theme_support</code>). La <em>template hierarchy</em> resuelve, de lo específico a lo general, qué fichero renderiza cada URL; los partials (<code>get_header()</code>, <code>get_footer()</code>, <code>get_template_part()</code>) componen el HTML.</p>
+      <p><strong>Qué sigue:</strong> Lección 06 — The Loop con <em>conditional tags</em> dentro de las plantillas, <code>enqueue</code> correcto de CSS/JS, menús de navegación y sidebars/widgets, ampliando este mismo tema.</p>
+    </section>
+
+  </main>
+</div>
+
+<footer class="site-foot">
+  <span class="wmark" aria-hidden="true">
+    <svg viewBox="0 0 100 100" role="img" aria-label="WordPress">
+      <circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" stroke-width="6"/>
+      <path d="M26 36 L40 70 L50 44 L60 70 L74 36" fill="none" stroke="currentColor"
+            stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    </svg>
+  </span>
+  <span>WordPress de 0 a experto · Lección 05 — Un classic theme desde cero: template hierarchy</span>
+</footer>
+
+<script>
+(function () {
+  var box = document.getElementById('noteBox');
+  if (!box) return;
+  var N = box.getAttribute('data-note-id');
+  var KEY = 'wpCourse:note:' + N;
+  var status = document.getElementById('notesStatus');
+  var printDiv = document.getElementById('notesPrint');
+
+  try { box.value = localStorage.getItem(KEY) || ''; } catch (e) {}
+
+  var t;
+  box.addEventListener('input', function () {
+    try {
+      localStorage.setItem(KEY, box.value);
+      if (status) {
+        status.textContent = 'Guardado.';
+        clearTimeout(t);
+        t = setTimeout(function () {
+          status.textContent = 'Se guardan automáticamente en este navegador.';
+        }, 1200);
+      }
+    } catch (e) {
+      if (status) status.textContent = 'No se pudo guardar (localStorage no disponible).';
+    }
+  });
+
+  // Sincroniza si se editan las notas en otra pestaña (p. ej. el índice).
+  window.addEventListener('storage', function (e) {
+    if (e.key === KEY) { box.value = e.newValue || ''; }
+  });
+
+  // Vuelca el texto a un div imprimible antes de imprimir.
+  window.addEventListener('beforeprint', function () {
+    if (printDiv) printDiv.textContent = box.value;
+  });
+})();
+</script>
+</body>
+</html>

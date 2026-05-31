@@ -1,0 +1,29 @@
+/*
+Theme Name:        Lesson 11 Block Theme
+Theme URI:         https://example.com/lesson-11-block-theme
+Author:            WordPress guided course
+Author URI:        https://example.com
+Description:       A minimal block theme (FSE) for lesson 11. Demonstrates theme.json design tokens, HTML templates and template parts. No PHP templates required.
+Requires at least: 6.5
+Tested up to:      7.0
+Requires PHP:      8.1
+Version:           1.0.0
+License:           GNU General Public License v2 or later
+License URI:       https://www.gnu.org/licenses/gpl-2.0.html
+Text Domain:       lesson-11
+Tags:              full-site-editing, block-templates, blog, custom-colors
+
+This block theme is intentionally minimal. Visual styling lives in theme.json,
+not here: style.css only carries the required theme header so WordPress can
+register the theme. Any rule below is a small, optional progressive enhancement.
+*/
+
+/* Front-end only refinements that are awkward to express in theme.json. */
+
+.wp-block-post-title a {
+	text-decoration: none;
+}
+
+.wp-block-post-title a:hover {
+	text-decoration: underline;
+}

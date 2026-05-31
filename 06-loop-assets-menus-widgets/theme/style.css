@@ -1,0 +1,21 @@
+/*
+Theme Name:        Lesson 06 — Loop, Assets, Menus & Widgets
+Theme URI:         https://wordpress.test/
+Author:            WordPress de 0 a experto
+Author URI:        https://wordpress.test/
+Description:       Extends the lesson 05 classic theme with conditional tags in The Loop, correct asset enqueueing (wp_enqueue_scripts), a registered nav menu and a widgetised sidebar. WPCS, PHP 8.x, text-domain "lesson-06".
+Version:           1.0.0
+Requires at least: 6.5
+Tested up to:      7.0
+Requires PHP:      8.1
+License:           GPL-2.0-or-later
+License URI:       https://www.gnu.org/licenses/gpl-2.0.html
+Text Domain:       lesson-06
+Tags:              classic, education, menus, widgets
+*/
+
+/*
+ * NOTE: this header is the theme manifest. The actual front-end styles live in
+ * assets/css/main.css and are loaded via wp_enqueue_style() in functions.php —
+ * that is the correct way, NOT relying on WordPress auto-printing style.css.
+ */

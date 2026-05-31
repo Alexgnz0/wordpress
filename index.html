@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WordPress de 0 a experto — Índice del curso</title>
+<style>
+:root {
+    --wp-blue: #21759b;
+    --wp-blue-strong: #0073aa;
+    --wp-blue-dark: #135e7c;
+    --ink: #1e1e1e;
+    --ink-soft: #3c434a;
+    --muted: #646970;
+    --line: #dcdcde;
+    --bg: #f0f0f1;
+    --card: #ffffff;
+    --ok: #46883b;
+    --radius: 6px;
+}
+* { box-sizing: border-box; }
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+}
+.wrap { max-width: 980px; margin: 0 auto; padding: 0 24px 80px; }
+
+header.site-head {
+    background: linear-gradient(180deg, var(--wp-blue-strong), var(--wp-blue-dark));
+    color: #fff;
+    border-bottom: 4px solid var(--wp-blue-dark);
+}
+header .wrap { display: flex; align-items: center; gap: 18px; padding: 30px 24px; }
+.wmark {
+    width: 60px; height: 60px; flex: 0 0 auto;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.35); border-radius: 50%;
+}
+.wmark svg { width: 40px; height: 40px; }
+.head-meta h1 { margin: 0; font-size: 28px; }
+.head-meta .sub { color: rgba(255,255,255,.88); font-size: 14px; margin-top: 4px; }
+
+.panel {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 20px 24px; margin: 22px 0;
+}
+
+.progress-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+.progress-head h2 { margin: 0; font-size: 18px; }
+.bar { height: 14px; background: #e6e7e8; border-radius: 999px; overflow: hidden; margin-top: 12px; border: 1px solid var(--line); }
+.bar > span { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--wp-blue), var(--wp-blue-strong)); transition: width .25s ease; }
+.progress-num { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--wp-blue-dark); }
+
+.btn {
+    font: inherit; font-size: 13px; cursor: pointer;
+    border: 1px solid var(--wp-blue-strong); background: var(--wp-blue-strong); color: #fff;
+    padding: 7px 14px; border-radius: 4px;
+}
+.btn.secondary { background: #fff; color: var(--wp-blue-strong); }
+.btn:hover { background: var(--wp-blue-dark); border-color: var(--wp-blue-dark); color: #fff; }
+
+.phase { margin-top: 30px; }
+.phase > h2 {
+    font-size: 16px; text-transform: uppercase; letter-spacing: .05em; color: var(--wp-blue-dark);
+    border-bottom: 2px solid var(--line); padding-bottom: 6px; margin-bottom: 6px;
+}
+
+.lesson {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    margin: 10px 0; overflow: hidden;
+}
+.lesson-row { display: flex; align-items: center; gap: 14px; padding: 14px 18px; }
+.lesson-row input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--wp-blue-strong); cursor: pointer; flex: 0 0 auto; }
+.lesson-num {
+    font-variant-numeric: tabular-nums; font-weight: 700; color: var(--wp-blue);
+    background: #eef6fa; border: 1px solid #cfe6f0; border-radius: 5px; padding: 2px 8px; font-size: 13px; flex: 0 0 auto;
+}
+.lesson-main { flex: 1 1 auto; min-width: 0; }
+.lesson-main a.title { color: var(--ink); text-decoration: none; font-weight: 600; }
+.lesson-main a.title:hover { color: var(--wp-blue-strong); text-decoration: underline; }
+.lesson-main .meta { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+.lesson.done .lesson-main a.title { color: var(--muted); text-decoration: line-through; }
+.lesson-actions { display: flex; gap: 8px; flex: 0 0 auto; }
+.lesson-actions a { font-size: 13px; color: var(--wp-blue-strong); text-decoration: none; border: 1px solid var(--line); border-radius: 4px; padding: 5px 10px; }
+.lesson-actions a:hover { background: #f6f7f7; }
+.note-toggle { cursor: pointer; }
+
+.note-area { display: none; padding: 0 18px 16px 52px; }
+.lesson.open .note-area { display: block; }
+.note-area textarea {
+    width: 100%; min-height: 110px; resize: vertical; font: inherit; font-size: 14px; line-height: 1.5;
+    padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius); background: #fffef7;
+}
+.note-area textarea:focus { outline: 2px solid var(--wp-blue); border-color: var(--wp-blue); }
+.note-hint { font-size: 12px; color: var(--muted); margin: 4px 0 0; }
+
+.global-notes textarea {
+    width: 100%; min-height: 140px; resize: vertical; font: inherit; font-size: 14.5px; line-height: 1.55;
+    padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius); background: #fffef7;
+}
+.global-notes textarea:focus { outline: 2px solid var(--wp-blue); border-color: var(--wp-blue); }
+
+footer.site-foot {
+    border-top: 1px solid var(--line); background: #fff; color: var(--muted); font-size: 13px;
+    display: flex; align-items: center; justify-content: center; gap: 10px; padding: 18px;
+}
+footer .wmark { width: 28px; height: 28px; background: #f0f0f1; border-color: var(--line); }
+footer .wmark svg { width: 18px; height: 18px; }
+a.plain { color: var(--wp-blue-strong); }
+.intro { color: var(--ink-soft); }
+.intro code { background: #eef1f3; color: #0a4b66; padding: 1px 6px; border-radius: 4px; font-size: .9em; }
+</style>
+</head>
+<body>
+
+<header class="site-head">
+  <div class="wrap">
+    <span class="wmark" aria-hidden="true">
+      <svg viewBox="0 0 100 100" role="img" aria-label="WordPress">
+        <circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" stroke-width="6"/>
+        <path d="M26 36 L40 70 L50 44 L60 70 L74 36" fill="none" stroke="currentColor" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      </svg>
+    </span>
+    <div class="head-meta">
+      <h1>WordPress de 0 a experto</h1>
+      <div class="sub">Entorno de aprendizaje guiado para devs backend (PHP / Laravel / Magento) &middot; DDEV &middot; WordPress 7.0</div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <div class="panel intro">
+    <p>Curso práctico de <strong>desarrollo</strong> WordPress, de 0 a experto. Cada lección abre su
+    <strong>manual imprimible</strong>, trae código real para correr en el WP local
+    (<code>https://wordpress.test</code>) y se ancla en analogías con PHP/Laravel/Magento.
+    Lee primero <a class="plain" href="CLAUDE.md">CLAUDE.md</a> y el
+    <a class="plain" href="ROADMAP.md">ROADMAP.md</a> (incluye la tabla «Rosetta»).</p>
+  </div>
+
+  <div class="panel">
+    <div class="progress-head">
+      <h2>Progreso</h2>
+      <span class="progress-num"><span id="doneCount">0</span> / <span id="totalCount">0</span> lecciones</span>
+    </div>
+    <div class="bar"><span id="barFill"></span></div>
+    <div style="margin-top:14px; display:flex; gap:10px; flex-wrap:wrap;">
+      <button class="btn secondary" type="button" id="resetBtn">Reiniciar progreso</button>
+    </div>
+  </div>
+
+  <main id="lessons"><!-- lessons injected here --></main>
+
+  <div class="panel global-notes">
+    <h2 style="margin-top:0;">Notas globales del curso</h2>
+    <textarea id="globalNotes" placeholder="Apuntes generales, dudas, enlaces…"></textarea>
+    <p class="note-hint">Se guardan en este navegador (clave <code>wpCourse:note:global</code>).</p>
+  </div>
+
+</div>
+
+<footer class="site-foot">
+  <span class="wmark" aria-hidden="true">
+    <svg viewBox="0 0 100 100" role="img" aria-label="WordPress">
+      <circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" stroke-width="6"/>
+      <path d="M26 36 L40 70 L50 44 L60 70 L74 36" fill="none" stroke="currentColor" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    </svg>
+  </span>
+  <span>WordPress de 0 a experto &middot; Índice del curso</span>
+</footer>
+
+<script>
+// ----- Course data (N = lesson number; matches wpCourse:note:N in each manual) -----
+var PHASES = [
+  { title: "Fase 0 — Setup + cómo piensa WordPress", lessons: [
+    { n: 0,  slug: "00-entorno-y-wp-cli",            title: "Entorno DDEV, WP-CLI y anatomía de una request", dur: "~45 min" },
+    { n: 1,  slug: "01-base-de-datos-y-options",     title: "La base de datos: wp_posts, meta y wp_options",   dur: "~50 min" },
+    { n: 2,  slug: "02-wp-query-y-the-loop",         title: "WP_Query y The Loop",                              dur: "~55 min" }
+  ]},
+  { title: "Fase 1 — Hooks: el corazón de WordPress", lessons: [
+    { n: 3,  slug: "03-actions-y-filters",           title: "Hooks a fondo: actions & filters",                 dur: "~60 min" },
+    { n: 4,  slug: "04-orden-de-carga",              title: "Orden de carga, prioridades y plugin vs theme",    dur: "~50 min" }
+  ]},
+  { title: "Fase 2 — Temas clásicos", lessons: [
+    { n: 5,  slug: "05-classic-theme-basico",        title: "Un classic theme desde cero: template hierarchy",  dur: "~60 min" },
+    { n: 6,  slug: "06-loop-assets-menus-widgets",   title: "The Loop en plantillas, assets, menús y widgets",  dur: "~60 min" }
+  ]},
+  { title: "Fase 3 — Contenido y administración", lessons: [
+    { n: 7,  slug: "07-custom-post-types-taxonomies", title: "Custom Post Types y taxonomías",                  dur: "~65 min" },
+    { n: 8,  slug: "08-meta-boxes-y-settings-api",    title: "Meta boxes, post meta y Settings/Options API",    dur: "~70 min" }
+  ]},
+  { title: "Fase 4 — Gutenberg / Block editor", lessons: [
+    { n: 9,  slug: "09-bloque-estatico-wp-scripts",  title: "Tu primer bloque: @wordpress/scripts y block.json", dur: "~75 min" },
+    { n: 10, slug: "10-dynamic-block-render-php",    title: "Dynamic blocks con render PHP",                    dur: "~70 min" },
+    { n: 11, slug: "11-theme-json-y-fse",            title: "theme.json, block themes y FSE",                   dur: "~75 min" }
+  ]},
+  { title: "Fase 5 — Datos y APIs", lessons: [
+    { n: 12, slug: "12-rest-api-endpoints",          title: "REST API: consumir y crear endpoints custom",     dur: "~70 min" },
+    { n: 13, slug: "13-wpdb-transients-cron-ajax",   title: "WPDB, transients, WP-Cron y AJAX/nonces",          dur: "~75 min" }
+  ]},
+  { title: "Fase 6 — Seguridad y calidad", lessons: [
+    { n: 14, slug: "14-seguridad-nonces-escaping-caps", title: "Seguridad: nonces, sanitization, escaping y capabilities", dur: "~75 min" },
+    { n: 15, slug: "15-phpcs-testing-i18n",          title: "Calidad: WPCS/PHPCS, PHPUnit + WP test suite, i18n", dur: "~80 min" }
+  ]},
+  { title: "Fase 7 — Performance, deploy y release", lessons: [
+    { n: 16, slug: "16-performance-y-caching",       title: "Performance: object cache, queries y assets",     dur: "~75 min" },
+    { n: 17, slug: "17-composer-deploy-headless",    title: "Composer-based WP, deploy y headless",             dur: "~75 min" }
+  ]},
+  { title: "Fase 8 — Capstone", lessons: [
+    { n: 18, slug: "18-capstone",                    title: "Capstone: plugin con calidad de producción",      dur: "varias sesiones" }
+  ]}
+];
+
+var NOTE_KEY  = function (n) { return "wpCourse:note:" + n; };
+var DONE_KEY  = function (n) { return "wpCourse:done:" + n; };
+var GLOBAL_KEY = "wpCourse:note:global";
+
+function ls_get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+function ls_set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+function ls_del(k) { try { localStorage.removeItem(k); } catch (e) {} }
+
+var TOTAL = 0;
+PHASES.forEach(function (p) { TOTAL += p.lessons.length; });
+
+function manualHref(slug) { return slug + "/notes/leccion-" + slug + ".html"; }
+
+function render() {
+  var root = document.getElementById("lessons");
+  root.innerHTML = "";
+  PHASES.forEach(function (phase) {
+    var sec = document.createElement("section");
+    sec.className = "phase";
+    var h = document.createElement("h2");
+    h.textContent = phase.title;
+    sec.appendChild(h);
+
+    phase.lessons.forEach(function (L) {
+      var done = ls_get(DONE_KEY(L.n)) === "1";
+      var card = document.createElement("div");
+      card.className = "lesson" + (done ? " done" : "");
+      card.id = "lesson-" + L.n;
+
+      var nn = ("0" + L.n).slice(-2);
+      var href = manualHref(L.slug);
+
+      var row = document.createElement("div");
+      row.className = "lesson-row";
+      row.innerHTML =
+        '<input type="checkbox" aria-label="Marcar lección como hecha" ' + (done ? "checked" : "") + '>' +
+        '<span class="lesson-num">' + nn + '</span>' +
+        '<div class="lesson-main">' +
+          '<a class="title" href="' + href + '">' + L.title + '</a>' +
+          '<div class="meta">' + phase.title.split("—")[0].trim() + ' &middot; ' + L.dur + ' &middot; <code>' + L.slug + '/</code></div>' +
+        '</div>' +
+        '<div class="lesson-actions">' +
+          '<a href="' + href + '">Abrir manual</a>' +
+          '<a class="note-toggle" href="#">Notas</a>' +
+        '</div>';
+      card.appendChild(row);
+
+      var na = document.createElement("div");
+      na.className = "note-area";
+      na.innerHTML =
+        '<textarea data-note-id="' + L.n + '" placeholder="Notas de la lección ' + nn + '…"></textarea>' +
+        '<p class="note-hint">Sincronizadas con el manual (clave <code>wpCourse:note:' + L.n + '</code>).</p>';
+      card.appendChild(na);
+
+      // checkbox -> done state
+      var cb = row.querySelector('input[type=checkbox]');
+      cb.addEventListener("change", function () {
+        if (cb.checked) { ls_set(DONE_KEY(L.n), "1"); card.classList.add("done"); }
+        else { ls_del(DONE_KEY(L.n)); card.classList.remove("done"); }
+        updateProgress();
+      });
+
+      // toggle notes
+      row.querySelector(".note-toggle").addEventListener("click", function (e) {
+        e.preventDefault();
+        card.classList.toggle("open");
+      });
+
+      // per-lesson note textarea, synced with manual via shared key
+      var ta = na.querySelector("textarea");
+      ta.value = ls_get(NOTE_KEY(L.n)) || "";
+      ta.addEventListener("input", function () { ls_set(NOTE_KEY(L.n), ta.value); });
+
+      sec.appendChild(card);
+    });
+
+    root.appendChild(sec);
+  });
+  updateProgress();
+}
+
+function updateProgress() {
+  var done = 0;
+  PHASES.forEach(function (p) { p.lessons.forEach(function (L) { if (ls_get(DONE_KEY(L.n)) === "1") done++; }); });
+  document.getElementById("doneCount").textContent = done;
+  document.getElementById("totalCount").textContent = TOTAL;
+  var pct = TOTAL ? Math.round((done / TOTAL) * 100) : 0;
+  document.getElementById("barFill").style.width = pct + "%";
+}
+
+// Global notes
+var gn = document.getElementById("globalNotes");
+gn.value = ls_get(GLOBAL_KEY) || "";
+gn.addEventListener("input", function () { ls_set(GLOBAL_KEY, gn.value); });
+
+// Reset progress (done flags only; keeps notes)
+document.getElementById("resetBtn").addEventListener("click", function () {
+  if (!confirm("¿Reiniciar el progreso? Se desmarcan todas las lecciones (tus notas se conservan).")) return;
+  PHASES.forEach(function (p) { p.lessons.forEach(function (L) { ls_del(DONE_KEY(L.n)); }); });
+  render();
+});
+
+// Cross-tab / cross-page sync (manual editing notes -> index updates live)
+window.addEventListener("storage", function (e) {
+  if (!e.key) return;
+  if (e.key.indexOf("wpCourse:note:") === 0) {
+    var n = e.key.split(":").pop();
+    if (n === "global") { gn.value = e.newValue || ""; return; }
+    var ta = document.querySelector('.note-area textarea[data-note-id="' + n + '"]');
+    if (ta) ta.value = e.newValue || "";
+  }
+  if (e.key.indexOf("wpCourse:done:") === 0) { render(); }
+});
+
+render();
+</script>
+</body>
+</html>
